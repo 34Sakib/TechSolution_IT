@@ -24,8 +24,28 @@
         text-align: center;
         font-size: 1.2em;
     }
-    #iconPreview i {
-        font-size: 36px;
+    #iconPreview i { 
+        font-size: 36px; 
+        transition: transform 0.2s;
+    }
+    .icon-option {
+        padding: 10px;
+        text-align: center;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+    .icon-option:hover {
+        background-color: #f8f9fa;
+        transform: scale(1.1);
+    }
+    .icon-option i {
+        display: block;
+        margin: 0 auto 5px;
+    }
+    .icon-option div {
+        font-size: 12px;
+        color: #6c757d;
     }
 </style>
 @endpush
@@ -87,28 +107,72 @@
                         </div>
 
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="icon" class="form-label">Icon</label>
-                                <select class="form-select" id="icon" name="icon" required>
-                                    <option value="">Select an icon</option>
-                                    <option value="fas fa-home">Home</option>
-                                    <option value="fas fa-cog">Settings</option>
-                                    <option value="fas fa-envelope">Email</option>
-                                    <option value="fas fa-phone">Phone</option>
-                                    <option value="fas fa-laptop">Laptop</option>
-                                    <option value="fas fa-mobile-alt">Mobile</option>
-                                    <option value="fas fa-server">Server</option>
-                                    <option value="fas fa-database">Database</option>
-                                    <option value="fas fa-code">Code</option>
-                                    <option value="fas fa-globe">Globe</option>
-                                    <option value="fas fa-cloud">Cloud</option>
-                                    <option value="fas fa-shield-alt">Shield</option>
-                                    <option value="fas fa-chart-line">Chart</option>
-                                    <option value="fas fa-users">Users</option>
-                                    <option value="fas fa-tools">Tools</option>
-                                </select>
-                                <div class="mt-2" id="iconPreview">
-                                    <div class="text-muted">No icon selected</div>
+                            <label>Icon *</label>
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control" id="icon" name="icon" placeholder="e.g., fas fa-cog" value="">
+                                <button class="btn btn-outline-secondary" type="button" id="iconPickerBtn" data-bs-toggle="tooltip" title="Pick an icon">
+                                    <i class="fas fa-icons"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted">Enter Font Awesome icon class (e.g., fas fa-cog) or use the icon picker</small>
+                            
+                            <div class="mt-2" id="iconPreview">
+                                <div class="text-muted">No icon selected</div>
+                            </div>
+                            
+                            <!-- Icon Picker Modal -->
+                            <div class="modal fade" id="iconPickerModal" tabindex="-1">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Select an Icon</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <!-- Common Icons -->
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-cog"><i class="fas fa-cog fa-2x mb-1"></i><div>Cog</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-tools"><i class="fas fa-tools fa-2x mb-1"></i><div>Tools</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-code"><i class="fas fa-code fa-2x mb-1"></i><div>Code</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-cubes"><i class="fas fa-cubes fa-2x mb-1"></i><div>Cubes</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-lightbulb"><i class="fas fa-lightbulb fa-2x mb-1"></i><div>Lightbulb</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-rocket"><i class="fas fa-rocket fa-2x mb-1"></i><div>Rocket</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-users"><i class="fas fa-users fa-2x mb-1"></i><div>Users</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-chart-line"><i class="fas fa-chart-line fa-2x mb-1"></i><div>Chart</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-server"><i class="fas fa-server fa-2x mb-1"></i><div>Server</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-database"><i class="fas fa-database fa-2x mb-1"></i><div>Database</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-cloud"><i class="fas fa-cloud fa-2x mb-1"></i><div>Cloud</div></div>
+                                                </div>
+                                                <div class="col-6 col-md-3 mb-3">
+                                                    <div class="icon-option" data-icon="fas fa-shield-alt"><i class="fas fa-shield-alt fa-2x mb-1"></i><div>Shield</div></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -169,55 +233,42 @@ $(document).ready(function() {
     const serviceModal = new bootstrap.Modal(document.getElementById('serviceModal'));
     const viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
     const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    const iconPickerModal = new bootstrap.Modal(document.getElementById('iconPickerModal'));
     let deleteId = null;
     
-    // Initialize Select2 for icon selection
-    const $iconSelect = $('#icon').select2({
-        theme: 'bootstrap-5',
-        placeholder: 'Select an icon',
-        allowClear: true,
-        width: '100%',
-        templateResult: function(icon) {
-            if (!icon.id) return icon.text;
-            return $('<span><i class="' + icon.id + ' me-2"></i>' + icon.text + '</span>');
-        },
-        templateSelection: function(icon) {
-            if (!icon.id) return icon.text;
-            return $('<span><i class="' + icon.id + ' me-2"></i>' + icon.text + '</span>');
-        }
+    // Enable tooltips
+    $('[data-bs-toggle="tooltip"]').tooltip();
+    
+    /* ----------------------------
+       ICON PICKER
+    ----------------------------*/
+    
+    // Open icon picker modal
+    $('#iconPickerBtn').on('click', function() {
+        iconPickerModal.show();
     });
 
-    // Update icon preview when selection changes
-    $iconSelect.on('change', function() {
-        const iconClass = $(this).val();
-        const $preview = $('#iconPreview');
-        
-        if (iconClass) {
-            $preview.html(`<i class="${iconClass} fa-2x"></i> <span class="ms-2">${iconClass}</span>`);
-        } else {
-            $preview.html('<div class="text-muted">No icon selected</div>');
-        }
+    // Select icon from picker
+    $('.icon-option').on('click', function() {
+        const iconClass = $(this).data('icon');
+        $('#icon').val(iconClass);
+        updateIconPreview(iconClass);
+        iconPickerModal.hide();
     });
 
-    // Initialize preview for edit modal
+    // Update preview when typing manually
+    $('#icon').on('input', function() {
+        updateIconPreview($(this).val());
+    });
+
+    // Icon preview update function
     function updateIconPreview(iconClass) {
-        const $preview = $('#iconPreview');
         if (iconClass) {
-            $preview.html(`<i class="${iconClass} fa-2x"></i> <span class="ms-2">${iconClass}</span>`);
+            $('#iconPreview').html(`<i class="${iconClass} fa-2x"></i> <span class="ms-2">${iconClass}</span>`);
         } else {
-            $preview.html('<div class="text-muted">No icon selected</div>');
+            $('#iconPreview').html('<div class="text-muted">No icon selected</div>');
         }
     }
-
-    // Preview icon live
-    $('#icon').on('input', function() {
-        const val = $(this).val();
-        if(val) {
-            $('#iconPreview').html(`<i class="${val} fa-2x"></i>`);
-        } else {
-            $('#iconPreview').html('<div class="text-muted">No icon</div>');
-        }
-    });
 
     // DataTable
     const table = $('#servicesTable').DataTable({
@@ -244,7 +295,7 @@ $(document).ready(function() {
         document.getElementById('serviceForm').reset();
         $('#formMethod').val('POST');
         $('#serviceId').val('');
-        $iconSelect.val(null).trigger('change');
+        $('#icon').val('');
         updateIconPreview('');
         $('.is-invalid').removeClass('is-invalid');
         $('.invalid-feedback').remove();
@@ -286,7 +337,7 @@ $(document).ready(function() {
                     $('#is_active').prop('checked', service.is_active);
                     
                     // Set the icon and update preview
-                    $iconSelect.val(service.icon).trigger('change');
+                    $('#icon').val(service.icon);
                     updateIconPreview(service.icon);
                     
                     serviceModal.show();
@@ -384,8 +435,8 @@ $(document).ready(function() {
                     // Reset form for next use
                     if (method === 'POST') {
                         $form[0].reset();
-                        $('#icon').val('').trigger('change');
-                        $('#iconPreview').html('<div class="text-muted">No icon</div>');
+                        $('#icon').val('');
+                        updateIconPreview('');
                     }
                 } else {
                     toastr.error(response.message || 'Failed to save service');

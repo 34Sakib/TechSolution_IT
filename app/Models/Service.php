@@ -45,6 +45,28 @@ class Service extends Model
     protected $appends = ['icon_class'];
 
     /**
+     * Get all of the service details for the Service
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function serviceDetails()
+    {
+        return $this->hasMany(ServiceDetail::class)->orderBy('display_order');
+    }
+
+    /**
+     * Get the active service details for the Service
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function activeServiceDetails()
+    {
+        return $this->hasMany(ServiceDetail::class)
+            ->where('is_active', true)
+            ->orderBy('display_order');
+    }
+
+    /**
      * Get the icon class for the service.
      * Returns a default icon if none is set.
      *

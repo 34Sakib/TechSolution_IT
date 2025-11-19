@@ -15,6 +15,7 @@ Route::get('/', [PageController::class, 'welcome'])->name('welcome');
 
 // Services Routes
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
+Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
 
 // About Us Route
 Route::get('/about-us', [AboutusController::class, 'index'])->name('about.index');
@@ -24,9 +25,18 @@ Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio
 
 // Career Routes
 Route::get('/career', [CareerController::class, 'index'])->name('career.index');
+Route::get('/career/{slug}', [CareerController::class, 'show'])->name('career.details');
+
+// Job Application Routes
+Route::get('/career/{job}/apply', [CareerController::class, 'apply'])->name('job-applications.create');
+Route::post('/career/apply', [CareerController::class, 'storeApplication'])->name('job-applications.store');
+Route::get('/career/thank-you', function () {
+    return view('frontend.career.thank-you');
+})->name('career.thank-you');
 
 // Contact Routes
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
 // Temporary debug route
 Route::get('/debug/admin-permissions', function () {

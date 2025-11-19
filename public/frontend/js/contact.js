@@ -1,4 +1,3 @@
-
 // Fade-in animation on scroll
 const fadeElements = document.querySelectorAll('.fade-in');
 
@@ -48,29 +47,89 @@ contactForm.addEventListener('submit', function (e) {
     if (isValid) {
         // Show loading state
         const spinner = submitBtn.querySelector('.spinner-border');
-        spinner.classList.remove('d-none');
+        if (spinner) {
+            spinner.classList.remove('d-none');
+        }
         submitBtn.disabled = true;
         submitBtn.innerHTML = 'Sending Message...';
 
-        // Simulate form submission
-        setTimeout(() => {
+        // Create FormData object
+        const formData = new FormData(contactForm);
+        
+        // Debug: Log form data
+        console.log('Form data being sent:');
+        for (let [key, value] of formData.entries()) {
+            console.log(key + ':', value);
+        }
+
+        // Submit via AJAX
+        fetch('/contact', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => {
+                    console.error('Validation errors:', err);
+                    throw err;
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
             // Hide loading state
-            spinner.classList.add('d-none');
+            const spinner = submitBtn.querySelector('.spinner-border');
+            if (spinner) {
+                spinner.classList.add('d-none');
+            }
             submitBtn.disabled = false;
             submitBtn.innerHTML = 'Send Message';
 
-            // Show success message
-            successMessage.style.display = 'block';
-            contactForm.reset();
+            if (data.success) {
+                // Show success message
+                successMessage.textContent = data.message;
+                successMessage.style.display = 'block';
+                contactForm.reset();
 
-            // Scroll to success message
-            successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                // Scroll to success message
+                successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-            // Hide success message after 5 seconds
-            setTimeout(() => {
-                successMessage.style.display = 'none';
-            }, 5000);
-        }, 2000);
+                // Hide success message after 5 seconds
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 5000);
+            } else {
+                // Handle validation errors
+                if (data.errors) {
+                    Object.keys(data.errors).forEach(key => {
+                        const field = document.getElementById(key);
+                        if (field) {
+                            field.classList.add('is-invalid');
+                            // You can add error message display here if needed
+                        }
+                    });
+                } else {
+                    // Show general error message
+                    alert(data.message || 'There was an error submitting your message. Please try again.');
+                }
+            }
+        })
+        .catch(error => {
+            // Hide loading state
+            const spinner = submitBtn.querySelector('.spinner-border');
+            if (spinner) {
+                spinner.classList.add('d-none');
+            }
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'Send Message';
+
+            console.error('Error:', error);
+            alert('There was an error submitting your message. Please try again.');
+        });
     }
 });
 

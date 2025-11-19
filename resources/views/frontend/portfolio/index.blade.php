@@ -191,42 +191,49 @@
                 </div>
             </div>
             <div class="row">
+                @forelse($testimonials as $testimonial)
                 <div class="col-lg-4 col-md-6 mb-4 fade-in">
                     <div class="testimonial-card">
-                        <p class="mb-4">"TechSolutions delivered beyond our expectations. Their team was professional, communicative, and delivered a solution that has significantly improved our operational efficiency."</p>
+                        <div class="mb-4">
+                            @for($i = 1; $i <= 5; $i++)
+                                @if($i <= $testimonial->rating)
+                                    <i class="fas fa-star text-warning"></i>
+                                @else
+                                    <i class="far fa-star text-warning"></i>
+                                @endif
+                            @endfor
+                        </div>
+                        <p class="mb-4">"{{ $testimonial->content }}"</p>
                         <div class="client-info">
-                            <img src="https://via.placeholder.com/100/3498db/ffffff?text=JD" alt="John Davis" class="client-img">
+                            @if($testimonial->image)
+                                <img src="{{ asset('storage/' . $testimonial->image) }}" alt="{{ $testimonial->client_name }}" class="client-img">
+                            @else
+                                @php
+                                    $initials = '';
+                                    $nameParts = explode(' ', $testimonial->client_name);
+                                    foreach($nameParts as $part) {
+                                        $initials .= strtoupper(substr($part, 0, 1));
+                                    }
+                                    $initials = substr($initials, 0, 2);
+                                    $colors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6'];
+                                    $color = $colors[array_rand($colors)];
+                                @endphp
+                                <div class="client-initials" style="background-color: {{ $color }}; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.5rem;">
+                                    {{ $initials }}
+                                </div>
+                            @endif
                             <div class="client-details">
-                                <h5>John Davis</h5>
-                                <p>CEO, InnovateCorp</p>
+                                <h5>{{ $testimonial->client_name }}</h5>
+                                <p>{{ $testimonial->client_position }}{{ $testimonial->company ? ', ' . $testimonial->company : '' }}</p>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-4 col-md-6 mb-4 fade-in">
-                    <div class="testimonial-card">
-                        <p class="mb-4">"The mobile app developed by TechSolutions has been a game-changer for our business. User engagement has increased by 45% since launch, and the feedback has been overwhelmingly positive."</p>
-                        <div class="client-info">
-                            <img src="https://via.placeholder.com/100/e74c3c/ffffff?text=SM" alt="Sarah Miller" class="client-img">
-                            <div class="client-details">
-                                <h5>Sarah Miller</h5>
-                                <p>Product Manager, GrowthTech</p>
-                            </div>
-                        </div>
-                    </div>
+                @empty
+                <div class="col-12 text-center">
+                    <p class="text-muted">No testimonials available at the moment.</p>
                 </div>
-                <div class="col-lg-4 col-md-6 mb-4 fade-in">
-                    <div class="testimonial-card">
-                        <p class="mb-4">"Their cloud migration expertise helped us reduce infrastructure costs by 30% while improving system performance. The transition was seamless with zero downtime."</p>
-                        <div class="client-info">
-                            <img src="https://via.placeholder.com/100/2ecc71/ffffff?text=RB" alt="Robert Brown" class="client-img">
-                            <div class="client-details">
-                                <h5>Robert Brown</h5>
-                                <p>CTO, DataSystems Inc.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                @endforelse
             </div>
         </div>
     </section>
@@ -235,30 +242,23 @@
     <section class="stats-section">
         <div class="container">
             <div class="row text-center">
+                @forelse($stats as $stat)
                 <div class="col-lg-3 col-md-6 mb-4 fade-in">
                     <div class="stat-item">
-                        <div class="stat-number" data-count="250">0</div>
-                        <p>Projects Completed</p>
+                        @if($stat->icon)
+                            <div class="stat-icon mb-2">
+                                <i class="{{ $stat->icon }} fa-2x"></i>
+                            </div>
+                        @endif
+                        <div class="stat-number" data-count="{{ $stat->count }}">0</div>
+                        <p>{{ $stat->title }}</p>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6 mb-4 fade-in">
-                    <div class="stat-item">
-                        <div class="stat-number" data-count="150">0</div>
-                        <p>Happy Clients</p>
-                    </div>
+                @empty
+                <div class="col-12">
+                    <p class="text-center">No stats available at the moment.</p>
                 </div>
-                <div class="col-lg-3 col-md-6 mb-4 fade-in">
-                    <div class="stat-item">
-                        <div class="stat-number" data-count="98">0</div>
-                        <p>Success Rate</p>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-6 mb-4 fade-in">
-                    <div class="stat-item">
-                        <div class="stat-number" data-count="15">0</div>
-                        <p>Awards Won</p>
-                    </div>
-                </div>
+                @endforelse
             </div>
         </div>
     </section>

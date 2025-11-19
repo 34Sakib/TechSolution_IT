@@ -43,10 +43,173 @@ body {
     content: '';
     position: absolute;
     bottom: -15px;
-    left: 0;
+    left: 50%;
+    transform: translateX(-50%);
     width: 60px;
     height: 3px;
     background-color: var(--secondary);
+}
+
+/* Mission & Vision Section */
+.mission-card,
+.vision-card,
+.values-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    height: 100%;
+    background: white;
+    overflow: hidden;
+}
+
+.mission-card:hover,
+.vision-card:hover,
+.values-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+.mission-icon,
+.vision-icon,
+.values-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(52, 152, 219, 0.1);
+    transition: all 0.3s ease;
+}
+
+.mission-card:hover .mission-icon,
+.vision-card:hover .vision-icon,
+.values-card:hover .values-icon {
+    background: var(--secondary);
+    color: white;
+}
+
+.mission-card:hover .mission-icon i,
+.vision-card:hover .vision-icon i,
+.values-card:hover .values-icon i {
+    color: white !important;
+}
+
+.mission-card .card-title,
+.vision-card .card-title,
+.values-card .card-title {
+    color: var(--dark);
+    font-weight: 600;
+    margin-bottom: 15px;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+.mission-card .card-title::after,
+.vision-card .card-title::after,
+.values-card .card-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 2px;
+    background: var(--secondary);
+}
+
+.mission-card .card-text,
+.vision-card .card-text,
+.values-card .card-text {
+    color: #666;
+    line-height: 1.8;
+}
+
+/* Animation for fade-in effect */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeInUp 0.8s ease-out forwards;
+    opacity: 0;
+}
+
+/* Add delay for each card */
+.fade-in:nth-child(1) { animation-delay: 0.2s; }
+.fade-in:nth-child(2) { animation-delay: 0.4s; }
+.fade-in:nth-child(3) { animation-delay: 0.6s; }
+
+/* Mission & Vision Cards */
+.hover-lift {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    border-radius: 0.5rem;
+}
+
+.hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.05) !important;
+}
+
+.icon-stack {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background-color: rgba(52, 152, 219, 0.1);
+    margin-bottom: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.card:hover .icon-stack {
+    background-color: var(--primary);
+}
+
+.card:hover .icon-stack i {
+    color: #fff !important;
+}
+
+.card-title {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 1rem;
+    position: relative;
+    padding-bottom: 0.75rem;
+}
+
+.card-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 2px;
+    background: var(--primary);
+    transition: all 0.3s ease;
+}
+
+.card:hover .card-title::after {
+    width: 60px;
+    background: var(--secondary);
+}
+
+/* Responsive adjustments */
+@media (max-width: 991.98px) {
+    .card {
+        margin-bottom: 1.5rem;
+    }
 }
 
 .text-center .section-title::after {

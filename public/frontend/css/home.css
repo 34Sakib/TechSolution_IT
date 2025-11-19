@@ -51,47 +51,120 @@ body {
 }
 
 .section-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #3498db;
     position: relative;
-    margin-bottom: 50px;
-    font-weight: 600;
+    display: inline-block;
 }
 
 .section-title::after {
-    content: '';
+    content: "";
     position: absolute;
-    bottom: -15px;
-    left: 0;
+    left: 50%;
+    bottom: -8px;
+    transform: translateX(-50%);
     width: 60px;
     height: 3px;
-    background-color: var(--secondary);
+    background: linear-gradient(90deg, #0dd9fd, #6610f2);
+    border-radius: 2px;
 }
 
-.service-card {
-    border: none;
+/* Process Step Styles (for Our Services section) */
+.process-step {
+    background: white;
     border-radius: 10px;
-    transition: all 0.3s ease;
-    overflow: hidden;
+    padding: 30px 20px;
     height: 100%;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+    position: relative;
+    overflow: hidden;
 }
 
-.service-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+.process-step:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
 
-.service-icon {
-    width: 70px;
-    height: 70px;
-    background: var(--secondary);
+.step-icon {
+    margin-bottom: 20px;
+    color: var(--secondary);
+}
+
+.step-number {
+    width: 60px;
+    height: 60px;
+    background: var(--primary);
+    color: white;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 20px;
-    color: white;
-    font-size: 1.8rem;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 auto 15px;
+    transition: all 0.3s ease;
 }
+
+.process-step:hover .step-number {
+    background: var(--secondary);
+    transform: scale(1.1);
+}
+
+.process-step h4, .process-step .h5 {
+    color: var(--dark);
+    margin-bottom: 15px;
+    font-weight: 600;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+.process-step h4:after, .process-step .h5:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 2px;
+    background: var(--secondary);
+    transition: all 0.3s ease;
+}
+
+.process-step:hover h4:after, .process-step:hover .h5:after {
+    width: 70px;
+}
+
+.process-step p {
+    color: #6c757d;
+    margin-bottom: 0;
+    line-height: 1.6;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991.98px) {
+    .process-step {
+        margin-bottom: 30px;
+    }
+}
+
+.fade-in {
+    animation: fadeInUp 0.8s ease forwards;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 
 .stats-section {
     background-color: var(--light);
@@ -109,7 +182,7 @@ body {
 }
 
 .testimonial-card {
-    border: none;
+    background: white;
     border-radius: 10px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
     padding: 30px;

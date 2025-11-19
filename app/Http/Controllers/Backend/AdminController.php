@@ -13,22 +13,10 @@ use App\Models\Project;
 
 class AdminController extends Controller
 {
-    /**
-     * Show the admin login form.
-     *
-     * @return \Illuminate\View\View
-     */
     public function showLoginForm()
     {
         return view('admin.auth.login');
     }
-
-    /**
-     * Handle an authentication attempt.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -47,12 +35,6 @@ class AdminController extends Controller
         ])->onlyInput('email');
     }
 
-    /**
-     * Log the admin out of the application.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function logout(Request $request)
     {
         Auth::guard('admin')->logout();
@@ -62,12 +44,6 @@ class AdminController extends Controller
 
         return redirect()->route('admin.login');
     }
-    /**
-     * Get revenue data for charts
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
-     */
     public function getRevenueData(Request $request)
     {
         $months = $request->input('months', 6);
@@ -89,9 +65,6 @@ class AdminController extends Controller
         ]);
     }
     
-    /**
-     * Show the admin dashboard (index page with modal + Yajra table).
-     */
     public function dashboard(Request $request)
     {
         // For DataTables AJAX request

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 use Illuminate\Validation\Rule;
+use App\Models\User;
 
 class UserController extends Controller
 {
@@ -16,9 +17,14 @@ class UserController extends Controller
      */
     public function index()
     {
-        // Get all users and roles
-        $users = Admin::with('roles')->latest()->get();
-        $roles = Role::where('guard_name', 'admin')
+        // Get all users (both Admin and regular Users) with their roles
+        $adminUsers = Admin::with('roles')->latest()->get();
+        $regularUsers = User::with('roles')->latest()->get();
+        
+        // Merge both collections
+        $users = $adminUsers->merge($regularUsers);
+        
+        $roles = Role::whereIn('guard_name', ['admin', 'web'])
             ->orderBy('name')
             ->get();
 
@@ -34,14 +40,26 @@ class UserController extends Controller
      */
     public function edit($id)
     {
-        $user = Admin::with('roles')->findOrFail($id);
-        $roles = Role::where('guard_name', 'admin')
+        // Try to find the user in Admin model first
+        $user = Admin::with('roles')->find($id);
+        
+        // If not found in Admin, try in User model
+        if (!$user) {
+            $user = User::with('roles')->findOrFail($id);
+        }
+        
+        $roles = Role::whereIn('guard_name', ['admin', 'web'])
             ->orderBy('name')
             ->get();
             
+        // Get all users for the index
+        $adminUsers = Admin::with('roles')->latest()->get();
+        $regularUsers = User::with('roles')->latest()->get();
+        $allUsers = $adminUsers->merge($regularUsers);
+            
         // Return the index view with the user data for the modal
         return view('backend.users.index', [
-            'users' => Admin::with('roles')->latest()->get(),
+            'users' => $allUsers,
             'roles' => $roles,
             'editUser' => $user  // Pass the user being edited to the view
         ]);

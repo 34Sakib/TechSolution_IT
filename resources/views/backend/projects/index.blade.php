@@ -9,6 +9,8 @@
 <!-- Select2 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<!-- Toastr CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 
 <style>
     .dataTables_wrapper .dataTables_filter input {
@@ -34,19 +36,6 @@
 @endpush
 
 @section('content')
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-@endif
-
-@if(session('error'))
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        {{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-@endif
 
 <div class="main-content">
     <div class="content">
@@ -260,41 +249,74 @@
 @endsection
 
 @push('scripts')
+<!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- DataTables JS -->
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<!-- Toastr JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 <script>
-$(document).ready(function(){
-    // DataTable AJAX
-    $('#projectsTable').DataTable({
+$(document).ready(function() {
+    // Show toastr notifications if there are any
+    @if(session('success'))
+        toastr.success('{{ session('success') }}');
+    @endif
+
+    @if(session('error'))
+        toastr.error('{{ session('error') }}');
+    @endif
+
+    // Initialize DataTable
+    const table = $('#projectsTable').DataTable({
         processing: true,
         serverSide: true,
+        ajax: '{{ route("admin.projects.index") }}',
         responsive: true,
-        ajax: "{{ route('admin.projects.index') }}",
+        order: [[0, 'desc']],
+        pageLength: 25,
+        language: {
+            search: "_INPUT_",
+            searchPlaceholder: "Search projects...",
+        },
         columns: [
             { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
             { data: 'project_name', name: 'project_name' },
             { data: 'client', name: 'client' },
-            { data: 'status', name: 'status', orderable: false, searchable: false },
-            { data: 'progress', name: 'progress', orderable: false, searchable: false },
-            { data: 'due_date', name: 'due_date' },
+            { data: 'status', name: 'status' },
+            { data: 'progress', name: 'progress' },
+            { 
+                data: 'due_date', 
+                name: 'due_date',
+                render: function(data) {
+                    return data ? new Date(data).toLocaleDateString() : '';
+                }
+            },
             { data: 'budget', name: 'budget' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
+        ],
+        columnDefs: [
+            { orderable: false, targets: [2, 5] } // Disable sorting on action column
         ]
     });
 
-    $('.select2, .select2-edit').select2({
+    // Initialize Select2
+    $('.select2').select2({
         theme: 'bootstrap-5',
         width: '100%',
-        placeholder: 'Select team members'
+        placeholder: 'Select team members',
+        allowClear: true
     });
 
-    // Min date today
-    $('#due_date').attr('min', new Date().toISOString().split('T')[0]);
+    // Auto-hide success message after 5 seconds
+    setTimeout(function() {
+        $('.toastr-success').fadeOut('slow');
+    }, 5000);
 });
 </script>
 @endpush

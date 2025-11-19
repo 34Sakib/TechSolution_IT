@@ -11,9 +11,6 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      */
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
         // Reset cached roles and permissions
@@ -27,6 +24,8 @@ class DatabaseSeeder extends Seeder
         // Then run other seeders
         $this->call([
             AdminUserSeeder::class,
+            FAQPermissionsTableSeeder::class,
+            AboutHeroPermissionsTableSeeder::class,
             UserSeeder::class,
         ]);
     }
