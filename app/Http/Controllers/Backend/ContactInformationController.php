@@ -31,9 +31,11 @@ class ContactInformationController extends Controller
                 $viewUrl = route('admin.contact-information.show', $row->id);
                 $deleteUrl = route('admin.contact-information.destroy', $row->id);
                 
-                $btn = '<button data-url="'.$viewUrl.'" class="btn btn-sm btn-primary view-btn" title="View"><i class="fas fa-eye"></i></button>';
-                $btn .= ' <button data-url="'.$editUrl.'" class="btn btn-sm btn-info edit-btn" title="Edit"><i class="fas fa-edit"></i></button>';
-                $btn .= ' <button data-url="'.$deleteUrl.'" class="btn btn-sm btn-danger delete-btn" title="Delete"><i class="fas fa-trash"></i></button>';
+                $btn = '<div class="d-flex gap-1">';
+                $btn .= '<button data-url="'.$viewUrl.'" class="btn btn-sm btn-primary view-btn" title="View"><i class="fas fa-eye"></i></button>';
+                $btn .= '<button data-url="'.$editUrl.'" class="btn btn-sm btn-info edit-btn" title="Edit"><i class="fas fa-edit"></i></button>';
+                $btn .= '<button data-url="'.$deleteUrl.'" class="btn btn-sm btn-danger delete-btn" title="Delete"><i class="fas fa-trash"></i></button>';
+                $btn .= '</div>';
                 return $btn;
             })
             ->rawColumns(['status', 'action'])

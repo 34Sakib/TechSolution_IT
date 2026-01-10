@@ -39,11 +39,12 @@ class TestimonialController extends Controller
                         : '<span class="badge bg-secondary">Inactive</span>';
                 })
                 ->addColumn('action', function ($row) {
-                    return '
-                        <button class="btn btn-sm btn-info view-btn" data-id="'.$row->id.'"><i class="fas fa-eye"></i></button>
-                        <button class="btn btn-sm btn-warning edit-btn" data-id="'.$row->id.'"><i class="fas fa-edit"></i></button>
-                        <button class="btn btn-sm btn-danger delete-btn" data-id="'.$row->id.'"><i class="fas fa-trash"></i></button>
-                    ';
+                    $btn = '<div class="btn-group" role="group">';
+                    $btn .= '<button class="btn btn-sm btn-info view-btn" data-id="'.$row->id.'"><i class="fas fa-eye"></i></button>';
+                    $btn .= '<button class="btn btn-sm btn-warning edit-btn" data-id="'.$row->id.'"><i class="fas fa-edit"></i></button>';
+                    $btn .= '<button class="btn btn-sm btn-danger delete-btn" data-id="'.$row->id.'"><i class="fas fa-trash"></i></button>';
+                    $btn .= '</div>';
+                    return $btn;
                 })
                 ->rawColumns(['image', 'is_active', 'action'])
                 ->make(true);

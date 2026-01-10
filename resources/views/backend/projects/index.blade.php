@@ -13,24 +13,109 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 
 <style>
+    /* Table container styles */
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Ensure table takes full width and doesn't wrap */
+    #projectsTable {
+        width: 100% !important;
+        margin: 0;
+        white-space: nowrap;
+    }
+    
+    /* Table header and cell styles */
+    .table th, .table td {
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+    
+    /* Search and filter styles */
     .dataTables_wrapper .dataTables_filter input {
         border-radius: 10px;
         padding: 6px 10px;
+        margin-bottom: 10px;
     }
     .table thead th {
         background-color: #f8f9fa;
+        white-space: nowrap;
     }
     .btn-group .btn {
         border-radius: 8px !important;
+        margin: 2px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Ensure action buttons are visible on mobile */
+    @media (max-width: 768px) {
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            padding: 0.25em 0.5em;
+        }
+        
+        .btn-group {
+            position: static;
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            -ms-overflow-style: -ms-autohiding-scrollbar;
+            padding: 5px 0;
+        }
+        
+        .btn-group .btn {
+            margin: 0 2px;
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+        
+        /* Ensure dropdown menus are fully visible */
+        .dropdown-menu {
+            position: absolute;
+            z-index: 1050;
+            right: 0;
+            left: auto;
+        }
     }
     .progress {
         background-color: #e9ecef;
         border-radius: 10px;
+        min-width: 80px;
     }
     .select2-container--bootstrap-5 .select2-selection--multiple {
         height: auto;
         min-height: 38px;
         padding: 5px;
+    }
+    /* Responsive table styles */
+    @media (max-width: 768px) {
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter {
+            text-align: left;
+            margin-bottom: 10px;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            width: 100% !important;
+        }
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .btn-group .btn {
+            margin: 2px 0;
+            width: 100%;
+        }
+    }
+    /* Ensure table cells don't wrap and add ellipsis for long text */
+    .table td {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 200px;
     }
 </style>
 @endpush
@@ -49,17 +134,17 @@
         </div>
 
         <div class="table-responsive">
-            <table id="projectsTable" class="table table-striped table-bordered nowrap w-100">
+            <table id="projectsTable" class="table table-striped table-bordered" style="width:100%">
                 <thead class="table-light">
                     <tr>
-                        <th>#</th>
-                        <th>Project Name</th>
-                        <th>Client</th>
-                        <th>Status</th>
-                        <th>Progress</th>
-                        <th>Due Date</th>
-                        <th>Budget</th>
-                        <th>Action</th>
+                        <th data-priority="1">#</th>
+                        <th data-priority="1">Project Name</th>
+                        <th data-priority="2">Client</th>
+                        <th data-priority="3">Status</th>
+                        <th data-priority="4">Progress</th>
+                        <th data-priority="5">Due Date</th>
+                        <th data-priority="6">Budget</th>
+                        <th data-priority="1" class="text-center">Action</th>
                     </tr>
                 </thead>
             </table>
@@ -235,10 +320,10 @@
             <div class="modal-body">Are you sure you want to delete this project?</div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <form action="{{ route('admin.projects.destroy', $project->id) }}" method="POST">
+                <form id="deleteForm{{ $project->id }}" action="{{ route('admin.projects.destroy', $project->id) }}" method="POST">
                     @csrf
                     @method('DELETE')
-                    <button class="btn btn-danger">Delete Project</button>
+                    <button type="button" class="btn btn-danger" onclick="deleteProject({{ $project->id }})">Delete Project</button>
                 </form>
             </div>
         </div>
@@ -254,69 +339,34 @@
 <!-- DataTables JS -->
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+<!-- DataTables Responsive -->
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
 <!-- Select2 JS -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <!-- Toastr JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
+<!-- Pass PHP variables to JavaScript -->
+@if (session('success'))
+    <script>
+        window.successMessage = '{{ session('success') }}';
+    </script>
+@endif
+
+@if (session('error'))
+    <script>
+        window.errorMessage = '{{ session('error') }}';
+    </script>
+@endif
+
+<!-- Set the DataTable AJAX URL -->
 <script>
-$(document).ready(function() {
-    // Show toastr notifications if there are any
-    @if(session('success'))
-        toastr.success('{{ session('success') }}');
-    @endif
-
-    @if(session('error'))
-        toastr.error('{{ session('error') }}');
-    @endif
-
-    // Initialize DataTable
-    const table = $('#projectsTable').DataTable({
-        processing: true,
-        serverSide: true,
-        ajax: '{{ route("admin.projects.index") }}',
-        responsive: true,
-        order: [[0, 'desc']],
-        pageLength: 25,
-        language: {
-            search: "_INPUT_",
-            searchPlaceholder: "Search projects...",
-        },
-        columns: [
-            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
-            { data: 'project_name', name: 'project_name' },
-            { data: 'client', name: 'client' },
-            { data: 'status', name: 'status' },
-            { data: 'progress', name: 'progress' },
-            { 
-                data: 'due_date', 
-                name: 'due_date',
-                render: function(data) {
-                    return data ? new Date(data).toLocaleDateString() : '';
-                }
-            },
-            { data: 'budget', name: 'budget' },
-            { data: 'action', name: 'action', orderable: false, searchable: false }
-        ],
-        columnDefs: [
-            { orderable: false, targets: [2, 5] } // Disable sorting on action column
-        ]
+    $(document).ready(function() {
+        $('#projectsTable').data('url', '{{ route("admin.projects.index") }}');
     });
-
-    // Initialize Select2
-    $('.select2').select2({
-        theme: 'bootstrap-5',
-        width: '100%',
-        placeholder: 'Select team members',
-        allowClear: true
-    });
-
-    // Auto-hide success message after 5 seconds
-    setTimeout(function() {
-        $('.toastr-success').fadeOut('slow');
-    }, 5000);
-});
 </script>
+
+<!-- Custom JS -->
+<script src="{{ asset('backend/js/project.js') }}"></script>
 @endpush

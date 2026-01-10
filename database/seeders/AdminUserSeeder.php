@@ -91,7 +91,11 @@ class AdminUserSeeder extends Seeder
             
             // Map Section permissions
             'map_section_management_access', 'map_section_create',
-            'map_section_edit', 'map_section_delete', 'map_section_show'
+            'map_section_edit', 'map_section_delete', 'map_section_show',
+            
+            // Hero Section permissions
+            'hero_section_management_access', 'hero_section_create',
+            'hero_section_edit', 'hero_section_delete', 'hero_section_show'
         ];
         
         foreach ($permissions as $permission) {

@@ -21,7 +21,10 @@ Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('servic
 Route::get('/about-us', [AboutusController::class, 'index'])->name('about.index');
 
 // Portfolio Routes
-Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');
+Route::prefix('portfolio')->name('frontend.portfolio.')->group(function () {
+    Route::get('/', [PortfolioController::class, 'index'])->name('index');
+    Route::get('/{id}', [PortfolioController::class, 'show'])->name('show');
+});
 
 // Career Routes
 Route::get('/career', [CareerController::class, 'index'])->name('career.index');

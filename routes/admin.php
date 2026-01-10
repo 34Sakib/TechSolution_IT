@@ -25,6 +25,8 @@ use App\Http\Controllers\Backend\ContactInformationController;
 use App\Http\Controllers\Backend\OfficeHourController;
 use App\Http\Controllers\Backend\ContactFormController;
 use App\Http\Controllers\Backend\MapSectionController;
+use App\Http\Controllers\Backend\PortfolioController;
+use App\Http\Controllers\HeroSectionController;
 
 // Admin Authentication Routes
 Route::get('/login', [AdminController::class, 'showLoginForm'])->name('admin.login');
@@ -103,6 +105,9 @@ Route::middleware(['auth:admin'])->group(function () {
         Route::put('services/{service}', [ServiceController::class, 'update'])->name('admin.services.update');
         Route::get('services/{service}', [ServiceController::class, 'show'])->name('admin.services.show');
         Route::delete('services/{service}', [ServiceController::class, 'destroy'])->name('admin.services.destroy');
+        
+        // Route for getting available services (without service details)
+        Route::get('services/available', [ServiceController::class, 'getAvailableServices'])->name('admin.services.available');
     });
 
 
@@ -152,13 +157,19 @@ Route::middleware(['auth:admin'])->group(function () {
     });
 
     // About Hero Management
-    Route::middleware(['permission:about_hero_view'])->group(function () {
-        Route::resource('about-hero', AboutHeroController::class)->names([
-            'index' => 'admin.about-hero.index',
-            'store' => 'admin.about-hero.store',
-            'update' => 'admin.about-hero.update',
-        ])->only(['index', 'store', 'update']);
-    });
+Route::middleware(['permission:about_hero_view'])->group(function () {
+
+    Route::resource('about-hero', AboutHeroController::class)->names([
+        'index' => 'admin.about-hero.index',
+        'store' => 'admin.about-hero.store',
+        'update' => 'admin.about-hero.update',
+        'show' => 'admin.about-hero.show',
+        'edit' => 'admin.about-hero.edit',
+        'destroy' => 'admin.about-hero.destroy',
+    ])->only(['index', 'store', 'update', 'show', 'edit', 'destroy']);
+
+});
+
 
     // Mission & Vision Section
     Route::middleware(['permission:mission_vision_view'])->group(function () {
@@ -195,11 +206,12 @@ Route::middleware(['auth:admin'])->group(function () {
     });
 
     // Footer Settings
-    Route::middleware(['permission:settings_management'])->group(function () {
-        Route::resource('footer-settings', FooterSettingController::class)
-            ->only(['index', 'store', 'update'])
-            ->names('admin.footer-settings');
-    });
+Route::middleware(['permission:settings_management'])->group(function () {
+    Route::resource('footer-settings', FooterSettingController::class)
+        ->only(['index', 'store', 'update', 'show', 'edit'])
+        ->names('admin.footer-settings');
+});
+
 
     // Service Details Management
     Route::middleware(['permission:service_management_access'])->group(function () {
@@ -436,5 +448,35 @@ Route::middleware(['auth:admin'])->group(function () {
         Route::post('office-hours/bulk-update', [OfficeHourController::class, 'bulkUpdate'])
             ->name('admin.office-hours.bulk-update')
             ->middleware('permission:office_hour_edit');
+    });
+
+    // Portfolio Management
+    Route::middleware(['permission:portfolio_management_access'])->group(function () {
+        Route::resource('portfolios', PortfolioController::class)
+            ->except(['create'])
+            ->names([
+                'index' => 'admin.portfolios.index',
+                'store' => 'admin.portfolios.store',
+                'show' => 'admin.portfolios.show',
+                'edit' => 'admin.portfolios.edit',
+                'update' => 'admin.portfolios.update',
+                'destroy' => 'admin.portfolios.destroy',
+            ]);
+        
+        // DataTables AJAX endpoint
+        Route::get('portfolios/data', [PortfolioController::class, 'getData'])
+            ->name('admin.portfolios.data');
+    });
+
+    // Hero Section Management
+    Route::middleware(['permission:hero_section_management_access'])->group(function () {
+        Route::resource('hero-sections', HeroSectionController::class)
+            ->names([
+                'index' => 'hero-sections.index',
+                'store' => 'hero-sections.store',
+                'edit' => 'hero-sections.edit',
+                'update' => 'hero-sections.update',
+                'destroy' => 'hero-sections.destroy',
+            ])->except(['create', 'show']);
     });
 });

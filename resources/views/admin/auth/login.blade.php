@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login - TechSolutions</title>
+    <title>Admin Login - CodexLabBD</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
@@ -22,7 +22,7 @@
                     <div class="logo-icon">
                         <i class="fas fa-code"></i>
                     </div>
-                    <div class="logo-text">TechSolutions</div>
+                    <div class="logo-text">CodexLabBd</div>
                 </div>
                 <h1 class="login-title">Admin Login</h1>
                 <p class="login-subtitle">Access the administration dashboard</p>

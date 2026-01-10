@@ -23,15 +23,17 @@ class OfficeHourController extends Controller
                 })
                 ->addColumn('action', function ($row) {
                     return '
-                        <button class="btn btn-info btn-sm viewBtn" data-id="' . $row->id . '">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button class="btn btn-warning btn-sm editBtn" data-id="' . $row->id . '">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="btn btn-danger btn-sm deleteBtn" data-id="' . $row->id . '">
-                            <i class="fas fa-trash"></i>
-                        </button>
+                        <div class="d-flex gap-1">
+                            <button class="btn btn-info btn-sm viewBtn" data-id="' . $row->id . '">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-warning btn-sm editBtn" data-id="' . $row->id . '">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm deleteBtn" data-id="' . $row->id . '">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
                     ';
                 })
                 ->rawColumns(['action'])

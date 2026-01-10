@@ -123,161 +123,22 @@
 @endsection
 
 @push('scripts')
+<!-- Set the DataTable AJAX URLs first -->
+<script>
+    window.statsDataTableUrl = '{{ route("admin.stats.index") }}';
+    window.statsStoreUrl = '{{ route("admin.stats.store") }}';
+</script>
+
+<!-- Load required libraries -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-<!-- Select2 JS -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-<script>
-$(document).ready(function() {
-    const statModal = new bootstrap.Modal(document.getElementById('statModal'));
-    const viewModal = new bootstrap.Modal(document.getElementById('viewStatModal'));
-    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-    let deleteId = null;
+<!-- Load Bootstrap JS (required for modals) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
-
-    const table = $('#statsTable').DataTable({
-        processing: true,
-        serverSide: true,
-        ajax: "{{ route('admin.stats.index') }}",
-        columns: [
-            { data: 'DT_RowIndex', orderable: false, searchable: false },
-            { data: 'icon_display', orderable: false, searchable: false },
-            { data: 'title' },
-            { data: 'count' },
-            { data: 'sort_order' },
-            { data: 'is_active', orderable: false, searchable: false },
-            { data: 'action', orderable: false, searchable: false, className: 'text-center' }
-        ]
-    });
-
-    // Add Stat
-    $('#addStatBtn').click(() => {
-        $('#statForm')[0].reset();
-        $('#formMethod').val('POST');
-        $('#stat_id').val('');
-        $('#statModalLabel').text('Add New Stat');
-        statModal.show();
-    });
-
-    // Edit Stat
-    $(document).on('click', '.edit-stat', function() {
-        const id = $(this).data('id');
-        $.get(`/admin/stats/${id}/edit`, res => {
-            if(res.success){
-                const s = res.data;
-                $('#formMethod').val('PUT');
-                $('#stat_id').val(s.id);
-                $('#title').val(s.title);
-                $('#icon').val(s.icon);
-                $('#count').val(s.count);
-                $('#sort_order').val(s.sort_order);
-                $('#is_active').prop('checked', s.is_active);
-                $('#statModalLabel').text('Edit Stat');
-                statModal.show();
-            } else toastr.error('Failed to load data');
-        });
-    });
-
-    // Save Stat
-    $('#statForm').submit(function(e) {
-        e.preventDefault();
-        const method = $('#formMethod').val();
-        const id = $('#stat_id').val();
-        const form = $(this);
-        const submitBtn = form.find('button[type="submit"]');
-        const originalText = submitBtn.html();
-        
-        // Show loading state
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...');
-
-        // Get form data
-        const formData = {
-            _token: $('meta[name="csrf-token"]').attr('content'),
-            title: $('#title').val(),
-            icon: $('#icon').val(),
-            count: $('#count').val(),
-            sort_order: $('#sort_order').val(),
-            is_active: $('#is_active').is(':checked') ? 1 : 0
-        };
-
-        // Set the request type
-        const requestType = method === 'PUT' ? 'PUT' : 'POST';
-        const url = method === 'PUT' ? `/admin/stats/${id}` : "{{ route('admin.stats.store') }}";
-
-        $.ajax({
-            url: url,
-            type: requestType,
-            data: formData,
-            dataType: 'json',
-            success: function(res) {
-                if(res.success) {
-                    toastr.success(res.message);
-                    statModal.hide();
-                    table.ajax.reload(null, false);
-                } else {
-                    toastr.error(res.message || 'An error occurred');
-                }
-            },
-            error: function(xhr) {
-                const errors = xhr.responseJSON?.errors;
-                if (errors) {
-                    Object.values(errors).forEach(error => {
-                        toastr.error(error[0]);
-                    });
-                } else {
-                    const errorMsg = xhr.responseJSON?.message || 'An error occurred while saving';
-                    toastr.error(errorMsg);
-                    console.error('Error details:', xhr.responseJSON);
-                }
-            },
-            complete: function() {
-                submitBtn.prop('disabled', false).html(originalText);
-            }
-        });
-    });
-
-    // View Stat Modal
-    $(document).on('click', '.view-stat', function() {
-        const id = $(this).data('id');
-        $.get(`/admin/stats/${id}`, res => {
-            if(res.success){
-                const s = res.data;
-                const html = `
-                    <p><strong>Title:</strong> ${s.title}</p>
-                    <p><strong>Icon:</strong> ${s.icon ? '<i class="' + s.icon + '"></i> ' + s.icon : 'N/A'}</p>
-                    <p><strong>Count:</strong> ${s.count}</p>
-                    <p><strong>Order:</strong> ${s.sort_order}</p>
-                    <p><strong>Status:</strong> ${s.is_active ? 'Active' : 'Inactive'}</p>
-                `;
-                $('#viewStatContent').html(html);
-                viewModal.show();
-            } else toastr.error('Failed to load stat');
-        });
-    });
-
-    // Delete Stat
-    $(document).on('click', '.delete-stat', function() {
-        deleteId = $(this).data('id');
-        deleteModal.show();
-    });
-
-    $('#confirmDelete').click(() => {
-        $.ajax({
-            url: `/admin/stats/${deleteId}`,
-            type: 'POST',
-            data: { _method: 'DELETE' },
-            success: res => {
-                toastr.success(res.message);
-                deleteModal.hide();
-                table.ajax.reload(null, false);
-            },
-            error: () => toastr.error('Delete failed')
-        });
-    });
-});
-</script>
+<!-- Load Stats JS after all dependencies are loaded -->
+<script src="{{ asset('backend/js/stats.js') }}"></script>
 @endpush

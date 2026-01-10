@@ -18,7 +18,7 @@
         </div>
     </section>
 
-    <!-- About Hero Section -->
+   <!-- About Hero Section -->
     @if ($hero)
         <section class="about-hero"
             @if ($hero->background_image) style="background-image: url('{{ asset('storage/' . $hero->background_image) }}'); background-size: cover; background-position: center;" @endif>
@@ -44,6 +44,7 @@
             </div>
         </section>
     @endif
+
 
     <!-- Mission Vision Section -->
     <section class="py-5 bg-light">

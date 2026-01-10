@@ -1,0 +1,110 @@
+$(function(){
+
+    const footerModal = new bootstrap.Modal(document.getElementById('footerModal'));
+    const viewModal = new bootstrap.Modal(document.getElementById('viewFooterModal'));
+
+    $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
+
+    const table = $('#footerTable').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: "/admin/footer-settings",
+        columns: [
+            { data: 'DT_RowIndex', orderable:false, searchable:false },
+            { data: 'company_name' },
+            { data: 'email' },
+            { data: 'phone' },
+            { data: 'action', orderable:false, searchable:false }
+        ]
+    });
+
+    // Create
+    $('#addFooterBtn').click(function(){
+        $('#footerForm')[0].reset();
+        $('#formMethod').val('POST');
+        $('#footerModalLabel').text('Add Footer Info');
+        footerModal.show();
+    });
+
+    // Save
+    $('#footerForm').submit(function(e){
+        e.preventDefault();
+
+        let id = $('#footer_id').val();
+        let method = $('#formMethod').val();
+
+        let url = method === 'POST'
+            ? "/admin/footer-settings"
+            : `/admin/footer-settings/${id}`;
+
+        let formData = $(this).serialize() + (method === 'PUT' ? '&_method=PUT' : '');
+
+        $.ajax({
+            url: url,
+            type: method === 'POST' ? 'POST' : 'PUT',
+            data: formData,
+            success: function(res){
+                if(res.success){
+                    toastr.success(res.message);
+                    footerModal.hide();
+                    table.ajax.reload();
+                } else {
+                    toastr.error(res.message);
+                }
+            }
+        });
+    });
+
+    // Edit
+    $(document).on('click', '.edit-footer', function(){
+        let id = $(this).data('id');
+
+        $.get(`/admin/footer-settings/${id}/edit`, function(res){
+            if(res.success){
+                let f = res.data;
+
+                $('#footer_id').val(f.id);
+                $('#company_name').val(f.company_name);
+                $('#description').val(f.description);
+                $('#facebook_url').val(f.facebook_url);
+                $('#twitter_url').val(f.twitter_url);
+                $('#linkedin_url').val(f.linkedin_url);
+                $('#instagram_url').val(f.instagram_url);
+                $('#address').val(f.address);
+                $('#phone').val(f.phone);
+                $('#email').val(f.email);
+
+                $('#formMethod').val('PUT');
+                $('#footerModalLabel').text('Edit Footer');
+                footerModal.show();
+            }
+        });
+    });
+
+    // View
+    $(document).on('click', '.view-footer', function(){
+        let id = $(this).data('id');
+
+        $.get(`/admin/footer-settings/${id}`, function(res){
+            if(res.success){
+                let f = res.data;
+
+                let html = `
+                    <p><strong>Company:</strong> ${f.company_name}</p>
+                    <p><strong>Description:</strong> ${f.description ?? ''}</p>
+                    <p><strong>Facebook:</strong> ${f.facebook_url}</p>
+                    <p><strong>Twitter:</strong> ${f.twitter_url}</p>
+                    <p><strong>LinkedIn:</strong> ${f.linkedin_url}</p>
+                    <p><strong>Instagram:</strong> ${f.instagram_url}</p>
+                    <p><strong>Address:</strong> ${f.address}</p>
+                    <p><strong>Phone:</strong> ${f.phone}</p>
+                    <p><strong>Email:</strong> ${f.email}</p>
+                `;
+
+                $('#viewFooterContent').html(html);
+                viewModal.show();
+            }
+        });
+    });
+
+});

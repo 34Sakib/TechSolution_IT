@@ -172,16 +172,22 @@ class UserController extends Controller
      */
     public function destroy($id)
     {
-        $admin = Admin::findOrFail($id);
+        // Try to find the user in Admin model first
+        $user = Admin::find($id);
+        
+        // If not found in Admin, try in User model
+        if (!$user) {
+            $user = User::findOrFail($id);
+        }
 
         // Prevent deleting the currently logged-in admin
-        if ($admin->id === auth('admin')->id()) {
+        if ($user instanceof Admin && $user->id === auth('admin')->id()) {
             return redirect()->back()->with('error', 'You cannot delete your own account.');
         }
 
-        $admin->delete();
+        $user->delete();
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'Admin user deleted successfully.');
+            ->with('success', 'User deleted successfully.');
     }
 }

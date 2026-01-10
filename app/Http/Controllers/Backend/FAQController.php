@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\FAQ;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class FAQController extends Controller
@@ -13,149 +12,119 @@ class FAQController extends Controller
     public function __construct()
     {
         $this->middleware('auth:admin');
-        $this->middleware('permission:faq_management_access', ['only' => ['index', 'show']]);
-        $this->middleware('permission:faq_create', ['only' => ['create', 'store']]);
-        $this->middleware('permission:faq_edit', ['only' => ['edit', 'update']]);
-        $this->middleware('permission:faq_delete', ['only' => ['destroy']]);
     }
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $data = FAQ::select('*');
-            
-            return DataTables::of($data)
+            $faqs = FAQ::latest();
+            return DataTables::of($faqs)
                 ->addIndexColumn()
-                ->addColumn('status', function($row) {
-                    return $row->status 
-                        ? '<span class="badge bg-success">Active</span>'
-                        : '<span class="badge bg-danger">Inactive</span>';
+                ->addColumn('status', fn($faq)=> $faq->status ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>')
+                ->addColumn('action', function($faq){
+                    return '
+                    <div class="d-flex gap-1">
+                        <button class="btn btn-sm btn-info viewBtn" data-id="'.$faq->id.'"><i class="fas fa-eye"></i></button>
+                        <button class="btn btn-sm btn-secondary editBtn" data-id="'.$faq->id.'"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-danger deleteBtn" data-id="'.$faq->id.'"><i class="fas fa-trash"></i></button>
+                    </div>';
                 })
-                ->addColumn('action', function($row) {
-                    $btn = '<button type="button" data-id="'.$row->id.'" class="btn btn-primary btn-sm viewBtn"><i class="fas fa-eye"></i></button>';
-                    $btn .= ' <button type="button" data-id="'.$row->id.'" class="btn btn-info btn-sm editBtn"><i class="fas fa-edit"></i></button>';
-                    $btn .= ' <button type="button" data-id="'.$row->id.'" class="btn btn-danger btn-sm deleteBtn"><i class="fas fa-trash"></i></button>';
-                    return $btn;
-                })
-                ->rawColumns(['status', 'action'])
+                ->rawColumns(['status','action'])
                 ->make(true);
         }
-
         return view('backend.faq.index');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'question' => 'required|string|max:255',
-            'answer' => 'required|string',
-            'display_order' => 'nullable|integer|min:0',
-            'status' => 'boolean',
+        $validated = $request->validate([
+            'question'=>'required|string|max:255',
+            'answer'=>'required|string',
+            'display_order'=>'nullable|integer|min:0',
+            'status'=>'nullable|boolean',
         ]);
+        $validated['status'] = $request->boolean('status');
+        $validated['display_order'] = $validated['display_order'] ?? 0;
+        
+        $faq = FAQ::create($validated);
 
-        if ($validator->fails()) {
-            return response()->json([
-                'status' => 0,
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
-        try {
-            $faq = FAQ::create([
-                'question' => $request->question,
-                'answer' => $request->answer,
-                'display_order' => $request->display_order ?? 0,
-                'status' => $request->status ?? true,
-            ]);
-
-            return response()->json([
-                'status' => 1,
-                'message' => 'FAQ created successfully',
-                'data' => $faq
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => 0,
-                'message' => 'Failed to create FAQ',
-                'error' => $e->getMessage()
-            ], 500);
-        }
+        return response()->json(['status'=>true,'message'=>'FAQ saved successfully','data'=>$faq]);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show($id)
     {
-        $faq = FAQ::findOrFail($id);
-        return response()->json($faq);
+        try {
+            $faq = FAQ::findOrFail($id);
+            return response()->json($faq);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'FAQ not found',
+                'error' => $e->getMessage()
+            ], 404);
+        }
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    public function edit($id)
+    {
+        try {
+            $faq = FAQ::findOrFail($id);
+            return response()->json($faq);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'FAQ not found',
+                'error' => $e->getMessage()
+            ], 404);
+        }
+    }
+
     public function update(Request $request, $id)
     {
-        $faq = FAQ::findOrFail($id);
-        
-        $validator = Validator::make($request->all(), [
-            'question' => 'required|string|max:255',
-            'answer' => 'required|string',
-            'display_order' => 'nullable|integer|min:0',
-            'status' => 'boolean',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'status' => 0,
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
         try {
-            $faq->update([
-                'question' => $request->question,
-                'answer' => $request->answer,
-                'display_order' => $request->display_order ?? $faq->display_order,
-                'status' => $request->has('status') ? $request->status : $faq->status,
+            $faq = FAQ::findOrFail($id);
+            
+            $validated = $request->validate([
+                'question' => 'required|string|max:255',
+                'answer' => 'required|string',
+                'display_order' => 'nullable|integer|min:0',
+                'status' => 'nullable|boolean',
             ]);
+            
+            $validated['status'] = $request->boolean('status');
+            $validated['display_order'] = $validated['display_order'] ?? 0;
+            
+            $faq->update($validated);
 
             return response()->json([
-                'status' => 1,
+                'status' => true,
                 'message' => 'FAQ updated successfully',
                 'data' => $faq
             ]);
+            
         } catch (\Exception $e) {
             return response()->json([
-                'status' => 0,
+                'status' => false,
                 'message' => 'Failed to update FAQ',
                 'error' => $e->getMessage()
             ], 500);
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($id)
     {
         try {
             $faq = FAQ::findOrFail($id);
             $faq->delete();
-
+            
             return response()->json([
-                'status' => 1,
+                'success' => true,
                 'message' => 'FAQ deleted successfully'
             ]);
+            
         } catch (\Exception $e) {
             return response()->json([
-                'status' => 0,
+                'success' => false,
                 'message' => 'Failed to delete FAQ',
                 'error' => $e->getMessage()
             ], 500);

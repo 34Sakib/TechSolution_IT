@@ -31,146 +31,48 @@
             <div class="row">
                 <div class="col-12 text-center filter-buttons">
                     <button class="filter-btn active" data-filter="all">All Projects</button>
-                    <button class="filter-btn" data-filter="web">Web Development</button>
-                    <button class="filter-btn" data-filter="mobile">Mobile Apps</button>
-                    <button class="filter-btn" data-filter="ecommerce">E-commerce</button>
-                    <button class="filter-btn" data-filter="cloud">Cloud Solutions</button>
+                    @foreach($categories as $category)
+                        <button class="filter-btn" data-filter="{{ Str::slug($category) }}">{{ $category }}</button>
+                    @endforeach
                 </div>
             </div>
             
             <!-- Portfolio Items -->
             <div class="row" id="portfolio-grid">
-                <!-- Web Development Project 1 -->
-                <div class="col-lg-4 col-md-6 portfolio-item visible" data-category="web">
+                @forelse($portfolios as $portfolio)
+                <div class="col-lg-4 col-md-6 portfolio-item visible" data-category="{{ Str::slug($portfolio->category) }}">
                     <div class="portfolio-card">
-                        <img src="https://i.postimg.cc/fbFT1SFV/image.png" alt="FinTech Dashboard" class="portfolio-img">
+                        @if($portfolio->image)
+                            <img src="{{ asset('storage/' . $portfolio->image) }}" alt="{{ $portfolio->title }}" class="portfolio-img">
+                        @else
+                            <img src="https://via.placeholder.com/400x300/cccccc/666666?text={{ urlencode($portfolio->title) }}" alt="{{ $portfolio->title }}" class="portfolio-img">
+                        @endif
                         <div class="portfolio-overlay">
                             <div class="portfolio-content">
-                                <h4>FinTech Analytics Dashboard</h4>
-                                <p>A comprehensive financial analytics platform with real-time data visualization and reporting capabilities.</p>
-                                <div class="portfolio-tags">
-                                    <span class="portfolio-tag">React</span>
-                                    <span class="portfolio-tag">Node.js</span>
-                                    <span class="portfolio-tag">D3.js</span>
-                                </div>
+                                <h4>{{ $portfolio->title }}</h4>
+                                <p>{{ Str::limit($portfolio->description, 100) }}</p>
+                                @if($portfolio->technologies_array)
+                                    <div class="portfolio-tags">
+                                        @foreach(array_slice($portfolio->technologies_array, 0, 3) as $tech)
+                                            <span class="portfolio-tag">{{ $tech }}</span>
+                                        @endforeach
+                                    </div>
+                                @endif
                                 <div class="portfolio-actions">
-                                    <a href="#" title="View Details"><i class="fas fa-eye"></i></a>
-                                    <a href="#" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
+                                    <a href="{{ route('frontend.portfolio.show', $portfolio->id) }}" title="View Details"><i class="fas fa-eye"></i></a>
+                                    @if($portfolio->project_url)
+                                        <a href="{{ $portfolio->project_url }}" target="_blank" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
+                                    @endif
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                
-                <!-- Mobile App Project -->
-                <div class="col-lg-4 col-md-6 portfolio-item visible" data-category="mobile">
-                    <div class="portfolio-card">
-                        <img src="https://i.postimg.cc/tR1yLgtk/image.png" alt="Health Tracker App" class="portfolio-img">
-                        <div class="portfolio-overlay">
-                            <div class="portfolio-content">
-                                <h4>Health & Fitness Tracker</h4>
-                                <p>A mobile application for tracking workouts, nutrition, and health metrics with AI-powered recommendations.</p>
-                                <div class="portfolio-tags">
-                                    <span class="portfolio-tag">React Native</span>
-                                    <span class="portfolio-tag">Firebase</span>
-                                    <span class="portfolio-tag">AI/ML</span>
-                                </div>
-                                <div class="portfolio-actions">
-                                    <a href="#" title="View Details"><i class="fas fa-eye"></i></a>
-                                    <a href="#" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                @empty
+                <div class="col-12 text-center">
+                    <p class="text-muted">No portfolios available at the moment.</p>
                 </div>
-                
-                <!-- E-commerce Project -->
-                <div class="col-lg-4 col-md-6 portfolio-item visible" data-category="ecommerce">
-                    <div class="portfolio-card">
-                        <img src="https://i.postimg.cc/c49HfzhW/image.png" alt="E-commerce Platform" class="portfolio-img">
-                        <div class="portfolio-overlay">
-                            <div class="portfolio-content">
-                                <h4>Global Retail E-commerce</h4>
-                                <p>A multi-vendor e-commerce platform with advanced inventory management and payment processing.</p>
-                                <div class="portfolio-tags">
-                                    <span class="portfolio-tag">Magento</span>
-                                    <span class="portfolio-tag">PHP</span>
-                                    <span class="portfolio-tag">MySQL</span>
-                                </div>
-                                <div class="portfolio-actions">
-                                    <a href="#" title="View Details"><i class="fas fa-eye"></i></a>
-                                    <a href="#" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Cloud Solution Project -->
-                <div class="col-lg-4 col-md-6 portfolio-item visible" data-category="cloud">
-                    <div class="portfolio-card">
-                        <img src="https://i.postimg.cc/G2drWPKv/image.png" alt="Cloud Migration" class="portfolio-img">
-                        <div class="portfolio-overlay">
-                            <div class="portfolio-content">
-                                <h4>Enterprise Cloud Migration</h4>
-                                <p>Seamless migration of legacy systems to AWS cloud infrastructure with improved scalability and security.</p>
-                                <div class="portfolio-tags">
-                                    <span class="portfolio-tag">AWS</span>
-                                    <span class="portfolio-tag">Docker</span>
-                                    <span class="portfolio-tag">Kubernetes</span>
-                                </div>
-                                <div class="portfolio-actions">
-                                    <a href="#" title="View Details"><i class="fas fa-eye"></i></a>
-                                    <a href="#" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Web Development Project 2 -->
-                <div class="col-lg-4 col-md-6 portfolio-item visible" data-category="web">
-                    <div class="portfolio-card">
-                        <img src="https://i.postimg.cc/zXCmrHLG/image.png" alt="CRM System" class="portfolio-img">
-                        <div class="portfolio-overlay">
-                            <div class="portfolio-content">
-                                <h4>Custom CRM Solution</h4>
-                                <p>A tailored customer relationship management system with automation and analytics features.</p>
-                                <div class="portfolio-tags">
-                                    <span class="portfolio-tag">Vue.js</span>
-                                    <span class="portfolio-tag">Laravel</span>
-                                    <span class="portfolio-tag">REST API</span>
-                                </div>
-                                <div class="portfolio-actions">
-                                    <a href="#" title="View Details"><i class="fas fa-eye"></i></a>
-                                    <a href="#" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Mobile App Project 2 -->
-                <div class="col-lg-4 col-md-6 portfolio-item visible" data-category="mobile">
-                    <div class="portfolio-card">
-                        <img src="https://i.postimg.cc/rwwfPD5t/image.png" alt="Travel App" class="portfolio-img">
-                        <div class="portfolio-overlay">
-                            <div class="portfolio-content">
-                                <h4>Adventure Travel Planner</h4>
-                                <p>A mobile app for planning and booking adventure travel experiences with social sharing features.</p>
-                                <div class="portfolio-tags">
-                                    <span class="portfolio-tag">Flutter</span>
-                                    <span class="portfolio-tag">Firebase</span>
-                                    <span class="portfolio-tag">Maps API</span>
-                                </div>
-                                <div class="portfolio-actions">
-                                    <a href="#" title="View Details"><i class="fas fa-eye"></i></a>
-                                    <a href="#" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                @endforelse
             </div>
             
             <div class="row mt-5">

@@ -201,9 +201,24 @@ class ProjectController extends Controller
     {
         try {
             $project->delete();
-            return response()->json(['success'=>true, 'message'=>'Project deleted successfully']);
+            
+            if (request()->ajax() || request()->wantsJson()) {
+                return response()->json(['success' => true, 'message' => 'Project deleted successfully']);
+            }
+            
+            return redirect()->route('admin.projects.index')
+                ->with('success', 'Project deleted successfully');
+                
         } catch (\Exception $e) {
-            return response()->json(['success'=>false, 'message'=>'Error deleting project: '.$e->getMessage()], 500);
+            if (request()->ajax() || request()->wantsJson()) {
+                return response()->json([
+                    'success' => false, 
+                    'message' => 'Error deleting project: ' . $e->getMessage()
+                ], 500);
+            }
+            
+            return redirect()->back()
+                ->with('error', 'Error deleting project: ' . $e->getMessage());
         }
     }
 }

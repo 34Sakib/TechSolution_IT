@@ -216,7 +216,7 @@
                     <p class="mb-4 mb-lg-0">Get started with our expert IT solutions today and take your business to the next level.</p>
                 </div>
                 <div class="col-lg-4 text-lg-end">
-                    <a href="#" class="btn btn-light btn-lg">Get Started Now</a>
+                    <a href="{{ route('contact.index') }}" class="btn btn-light btn-lg">Get Started Now</a>
                 </div>
             </div>
         </div>

@@ -52,22 +52,24 @@ class MapSectionController extends Controller
                             style="width: 80px;">';
                 })
                 ->addColumn('action', function($row){
-                    $btn = '<button class="btn btn-info btn-sm view-btn" data-id="'.$row->id.'">
+                    $btn = '<div class="d-flex gap-1">';
+                    $btn .= '<button class="btn btn-info btn-sm view-btn" data-id="'.$row->id.'">
                                 <i class="fas fa-eye"></i>
                             </button>';
                     
                     if (auth()->user()->can('map_section_edit')) {
-                        $btn .= '<button class="btn btn-warning btn-sm edit-btn ms-1" data-id="'.$row->id.'">
+                        $btn .= '<button class="btn btn-warning btn-sm edit-btn" data-id="'.$row->id.'">
                                     <i class="fas fa-edit"></i>
                                 </button>';
                     }
                     
                     if (auth()->user()->can('map_section_delete')) {
-                        $btn .= '<button class="btn btn-danger btn-sm delete-btn ms-1" data-id="'.$row->id.'">
+                        $btn .= '<button class="btn btn-danger btn-sm delete-btn" data-id="'.$row->id.'">
                                     <i class="fas fa-trash"></i>
                                 </button>';
                     }
                     
+                    $btn .= '</div>';
                     return $btn;
                 })
                 ->rawColumns(['status', 'sort_order', 'action', 'address'])

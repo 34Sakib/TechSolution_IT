@@ -21,9 +21,9 @@ class TimelineEventController extends Controller
                         : '<span class="badge bg-danger">Inactive</span>';
                 })
                 ->addColumn('action', function($row) {
-                    $btn = '<div class="btn-group" role="group">';
-                    $btn .= '<button class="btn btn-sm btn-info view-btn" data-id="'.$row->id.'" title="View"><i class="fas fa-eye"></i></button> ';
-                    $btn .= '<button class="btn btn-sm btn-primary edit-btn" data-id="'.$row->id.'" title="Edit"><i class="fas fa-edit"></i></button> ';
+                    $btn = '<div class="d-flex gap-1">';
+                    $btn .= '<button class="btn btn-sm btn-info view-btn" data-id="'.$row->id.'" title="View"><i class="fas fa-eye"></i></button>';
+                    $btn .= '<button class="btn btn-sm btn-primary edit-btn" data-id="'.$row->id.'" title="Edit"><i class="fas fa-edit"></i></button>';
                     $btn .= '<button class="btn btn-sm btn-danger delete-btn" data-id="'.$row->id.'" title="Delete"><i class="fas fa-trash"></i></button>';
                     $btn .= '</div>';
                     return $btn;

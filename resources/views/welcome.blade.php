@@ -9,20 +9,42 @@
     <section class="hero-section">
         <div class="container">
             <div class="row align-items-center">
-                <div class="col-lg-6 hero-content">
-                    <h1 class="display-4 fw-bold mb-4 animate__animated animate__fadeInLeft">Innovative IT Solutions for Your
-                        Business</h1>
-                    <p class="lead mb-4 animate__animated animate__fadeInLeft animate__delay-1s">We provide cutting-edge
-                        technology services to help your business grow and succeed in the digital age.</p>
-                    <div class="animate__animated animate__fadeInUp animate__delay-2s">
-                        <a href="{{ route('contact.index') }}" class="btn btn-light btn-lg me-3 pulse">Get Started</a>
-                        <a href="{{ route('services.index') }}" class="btn btn-outline-light btn-lg">Learn More</a>
+                @php
+                    $heroSection = \App\Models\HeroSection::active()->first();
+                @endphp
+                
+                @if($heroSection)
+                    <div class="col-lg-6 hero-content">
+                        <h1 class="display-4 fw-bold mb-4 animate__animated animate__fadeInLeft">{{ $heroSection->title }}</h1>
+                        <p class="lead mb-4 animate__animated animate__fadeInLeft animate__delay-1s">{{ $heroSection->description }}</p>
+                        <div class="animate__animated animate__fadeInUp animate__delay-2s">
+                            <a href="{{ $heroSection->button1_url }}" class="btn btn-light btn-lg me-3 pulse">{{ $heroSection->button1_text }}</a>
+                            <a href="{{ $heroSection->button2_url }}" class="btn btn-outline-light btn-lg">{{ $heroSection->button2_text }}</a>
+                        </div>
                     </div>
-                </div>
-                <div class="col-lg-6 text-center animate__animated animate__fadeInRight animate__delay-1s">
-                    <img src="https://i.postimg.cc/7ZdMHJMY/Tech-Solutions.jpgs" alt="IT Solutions"
-                        class="img-fluid rounded">
-                </div>
+                    <div class="col-lg-6 text-center animate__animated animate__fadeInRight animate__delay-1s">
+                        @if($heroSection->image)
+                            <img src="{{ asset($heroSection->image) }}" alt="IT Solutions" class="img-fluid rounded">
+                        @else
+                            <img src="https://i.postimg.cc/dtpJf2VG/upscalemedia-transformed-(1).png" alt="IT Solutions" class="img-fluid rounded">
+                        @endif
+                    </div>
+                @else
+                    <div class="col-lg-6 hero-content">
+                        <h1 class="display-4 fw-bold mb-4 animate__animated animate__fadeInLeft">Innovative IT Solutions for Your
+                            Business</h1>
+                        <p class="lead mb-4 animate__animated animate__fadeInLeft animate__delay-1s">We provide cutting-edge
+                            technology services to help your business grow and succeed in the digital age.</p>
+                        <div class="animate__animated animate__fadeInUp animate__delay-2s">
+                            <a href="{{ route('contact.index') }}" class="btn btn-light btn-lg me-3 pulse">Get Started</a>
+                            <a href="{{ route('services.index') }}" class="btn btn-outline-light btn-lg">Learn More</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 text-center animate__animated animate__fadeInRight animate__delay-1s">
+                        <img src="https://i.postimg.cc/dtpJf2VG/upscalemedia-transformed-(1).png" alt="IT Solutions"
+                            class="img-fluid rounded">
+                    </div>
+                @endif
             </div>
         </div>
     </section>
@@ -42,8 +64,8 @@
                 @endphp
 
                 @forelse($services as $index => $service)
-                    <div class="col-lg-3 col-md-6 mb-4 fade-in">
-                        <div class="process-step text-center p-4 h-100">
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="process-step text-center p-4 h-100 service-card" data-index="{{ $index }}">
                             <div class="step-icon mb-3">
                                 @if($service->icon)
                                     <i class="{{ $service->icon }} fa-2x mb-3"></i>
@@ -68,7 +90,7 @@
 
 
     <!-- Stats Section -->
-    <section class="stats-section">
+    <section class="stats-section py-5">
         <div class="container">
             <div class="row text-center">
                 @php
@@ -77,19 +99,19 @@
 
                 @forelse($stats as $stat)
                     <div class="col-lg-3 col-md-6 mb-4 fade-in">
-                        <div class="stat-item">
+                        <div class="stat-item text-white text-center p-4">
                             @if($stat->icon)
-                                <div class="mb-3">
-                                    <i class="{{ $stat->icon }} fa-2x"></i>
+                                <div class="stat-icon mb-3">
+                                    <i class="{{ $stat->icon }} fa-3x"></i>
                                 </div>
                             @endif
-                            <div class="stat-number" data-count="{{ $stat->count }}">0</div>
-                            <p class="text-muted">{{ $stat->title }}</p>
+                            <div class="stat-number display-4 fw-bold mb-2" data-count="{{ $stat->count }}">0</div>
+                            <p class="h5 fw-normal mb-0">{{ $stat->title }}</p>
                         </div>
                     </div>
                 @empty
-                    <div class="col-12 text-center">
-                        <p class="text-muted">No stats available at the moment.</p>
+                    <div class="col-12">
+                        <p class="text-center text-white">No stats available at the moment.</p>
                     </div>
                 @endforelse
             </div>
@@ -115,8 +137,8 @@
                 @endphp
                 
                 @forelse($testimonials as $testimonial)
-                <div class="col-lg-4 mb-4 fade-in">
-                    <div class="testimonial-card h-100">
+                <div class="col-lg-4 mb-4">
+                    <div class="testimonial-card h-100" data-rating="{{ $testimonial->rating }}">
                         <div class="mb-4">
                             @for($i = 1; $i <= 5; $i++)
                                 @if($i <= $testimonial->rating)
@@ -134,7 +156,7 @@
                                          class="client-img rounded-circle" width="70" height="70">
                                 @else
                                     <div class="client-initials rounded-circle d-flex align-items-center justify-content-center" 
-                                         style="width: 70px; height: 70px; background-color: #3498db; color: white; font-size: 24px; font-weight: bold;">
+                                         style="width: 70px; height: 70px; background: linear-gradient(135deg, #3498db, #0dd9fd); color: white; font-size: 24px; font-weight: bold;">
                                         {{ substr($testimonial->client_name, 0, 1) }}
                                     </div>
                                 @endif

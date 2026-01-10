@@ -435,6 +435,8 @@ body {
     font-size: 1.1rem;
     transition: all 0.4s ease;
     box-shadow: 0 8px 25px rgba(255, 255, 255, 0.3);
+    position: relative;
+    z-index: 10;
 }
 
 .cta-section .btn-light:hover {

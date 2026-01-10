@@ -38,7 +38,7 @@
                     <li><a href="{{ route('welcome') }}">Home</a></li>
                     <li><a href="{{ route('about.index') }}">About Us</a></li>
                     <li><a href="{{ route('services.index') }}">Services</a></li>
-                    <li><a href="{{ route('portfolio.index') }}">Portfolio</a></li>
+                    <li><a href="{{ route('frontend.portfolio.index') }}">Portfolio</a></li>
                     <li><a href="{{ route('contact.index') }}">Contact</a></li>
                 </ul>
             </div>

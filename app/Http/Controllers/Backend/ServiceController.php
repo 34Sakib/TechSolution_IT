@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Service;
+use App\Models\ServiceDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
@@ -25,9 +26,11 @@ class ServiceController extends Controller
                 ->addColumn('is_active', fn($s)=> $s->is_active ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>')
                 ->addColumn('action', function($s){
                     return '
-                    <button class="btn btn-sm btn-info view-service" data-id="'.$s->id.'"><i class="fas fa-eye"></i></button>
-                    <button class="btn btn-sm btn-secondary edit-service" data-id="'.$s->id.'"><i class="fas fa-edit"></i></button>
-                    <button class="btn btn-sm btn-danger delete-service" data-id="'.$s->id.'"><i class="fas fa-trash"></i></button>';
+                    <div class="d-flex gap-1">
+                        <button class="btn btn-sm btn-info view-service" data-id="'.$s->id.'"><i class="fas fa-eye"></i></button>
+                        <button class="btn btn-sm btn-secondary edit-service" data-id="'.$s->id.'"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-danger delete-service" data-id="'.$s->id.'"><i class="fas fa-trash"></i></button>
+                    </div>';
                 })
                 ->rawColumns(['icon_img','is_active','action'])
                 ->make(true);
@@ -131,6 +134,30 @@ class ServiceController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete service',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get available services that don't have service details yet
+     */
+    public function getAvailableServices()
+    {
+        try {
+            $usedServiceIds = ServiceDetail::pluck('service_id')->toArray();
+            $availableServices = Service::whereNotIn('id', $usedServiceIds)
+                ->active()
+                ->get(['id', 'title']);
+            
+            return response()->json([
+                'status' => 'success',
+                'data' => $availableServices
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to get available services',
                 'error' => $e->getMessage()
             ], 500);
         }

@@ -39,7 +39,7 @@ class ServiceDetailController extends Controller
                 return $row->service ? $row->service->title : 'N/A';
             })
             ->addColumn('action', function($row) {
-                $btn = '<div class="btn-group">';
+                $btn = '<div class="d-flex gap-1">';
                 $btn .= '<button type="button" class="btn btn-info btn-sm viewBtn" data-id="'.$row->id.'"><i class="fa fa-eye"></i></button>';
                 $btn .= '<button type="button" class="btn btn-warning btn-sm editBtn" data-id="'.$row->id.'"><i class="fa fa-edit"></i></button>';
                 $btn .= '<button type="button" class="btn btn-danger btn-sm deleteBtn" data-id="'.$row->id.'"><i class="fa fa-trash"></i></button>';
@@ -58,13 +58,15 @@ class ServiceDetailController extends Controller
         $validator = Validator::make($request->all(), [
             'service_id' => 'required|exists:services,id',
             'title' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:service_details,slug',
+            'slug' => 'nullable|string|max:255|unique:service_details,slug',
             'short_description' => 'nullable|string',
             'description' => 'required|string',
             'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'features' => 'nullable|array',
+            'features.*' => 'nullable|string|max:255',
             'technologies' => 'nullable|array',
-            'is_active' => 'boolean',
+            'technologies.*' => 'nullable|string|max:255',
+            'is_active' => 'nullable|boolean',
             'display_order' => 'nullable|integer',
         ]);
 
@@ -77,7 +79,18 @@ class ServiceDetailController extends Controller
         }
 
         $data = $request->except('_token');
-        $data['is_active'] = $request->has('is_active');
+        
+        // Generate slug if not provided
+        if (empty($data['slug'])) {
+            $data['slug'] = Str::slug($data['title']);
+            // Ensure uniqueness
+            $count = ServiceDetail::where('slug', 'LIKE', $data['slug'] . '%')->count();
+            if ($count > 0) {
+                $data['slug'] = $data['slug'] . '-' . ($count + 1);
+            }
+        }
+        
+        $data['is_active'] = $request->has('is_active') ? filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN) : false;
 
         // Handle file upload
         if ($request->hasFile('featured_image')) {
@@ -88,11 +101,15 @@ class ServiceDetailController extends Controller
         }
 
         // Convert arrays to JSON
-        if (isset($data['features'])) {
+        if (isset($data['features']) && is_array($data['features'])) {
             $data['features'] = json_encode($data['features']);
+        } else {
+            $data['features'] = json_encode([]);
         }
-        if (isset($data['technologies'])) {
+        if (isset($data['technologies']) && is_array($data['technologies'])) {
             $data['technologies'] = json_encode($data['technologies']);
+        } else {
+            $data['technologies'] = json_encode([]);
         }
 
         $serviceDetail = ServiceDetail::create($data);
@@ -121,10 +138,33 @@ class ServiceDetailController extends Controller
      */
     public function edit($id)
     {
-        $serviceDetail = ServiceDetail::findOrFail($id);
+        $serviceDetail = ServiceDetail::with('service')->findOrFail($id);
+        
+        // Ensure features and technologies are properly formatted as arrays
+        $data = $serviceDetail->toArray();
+        
+        try {
+            $data['features'] = $serviceDetail->features ? 
+                (is_array($serviceDetail->features) ? $serviceDetail->features : json_decode($serviceDetail->features, true)) : [];
+            $data['technologies'] = $serviceDetail->technologies ? 
+                (is_array($serviceDetail->technologies) ? $serviceDetail->technologies : json_decode($serviceDetail->technologies, true)) : [];
+        } catch (\Exception $e) {
+            // If JSON parsing fails, use the raw value
+            $data['features'] = $serviceDetail->features ? [$serviceDetail->features] : [];
+            $data['technologies'] = $serviceDetail->technologies ? [$serviceDetail->technologies] : [];
+        }
+        
+        // Ensure we always return arrays, even if empty
+        if (!is_array($data['features'])) {
+            $data['features'] = $data['features'] ? [$data['features']] : [];
+        }
+        if (!is_array($data['technologies'])) {
+            $data['technologies'] = $data['technologies'] ? [$data['technologies']] : [];
+        }
+        
         return response()->json([
             'status' => 'success',
-            'data' => $serviceDetail
+            'data' => $data
         ]);
     }
 
@@ -138,13 +178,15 @@ class ServiceDetailController extends Controller
         $validator = Validator::make($request->all(), [
             'service_id' => 'required|exists:services,id',
             'title' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:service_details,slug,' . $id,
+            'slug' => 'nullable|string|max:255|unique:service_details,slug,' . $id . ',id',
             'short_description' => 'nullable|string',
             'description' => 'required|string',
             'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'features' => 'nullable|array',
+            'features.*' => 'nullable|string|max:255',
             'technologies' => 'nullable|array',
-            'is_active' => 'boolean',
+            'technologies.*' => 'nullable|string|max:255',
+            'is_active' => 'nullable|boolean',
             'display_order' => 'nullable|integer',
         ]);
 
@@ -157,7 +199,20 @@ class ServiceDetailController extends Controller
         }
 
         $data = $request->except(['_token', '_method']);
-        $data['is_active'] = $request->has('is_active');
+        
+        // Generate slug if not provided
+        if (empty($data['slug'])) {
+            $data['slug'] = Str::slug($data['title']);
+            // Ensure uniqueness (exclude current record)
+            $count = ServiceDetail::where('slug', 'LIKE', $data['slug'] . '%')
+                                  ->where('id', '!=', $id)
+                                  ->count();
+            if ($count > 0) {
+                $data['slug'] = $data['slug'] . '-' . ($count + 1);
+            }
+        }
+        
+        $data['is_active'] = $request->has('is_active') ? filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN) : false;
 
         // Handle file upload
         if ($request->hasFile('featured_image')) {

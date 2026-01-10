@@ -3,6 +3,71 @@
 @section('title', 'Service Details')
 
 @push('styles')
+<style>
+    /* Fix modal positioning and z-index */
+    .modal {
+        z-index: 1060 !important;
+    }
+    
+    .modal-backdrop {
+        z-index: 1050 !important;
+    }
+    
+    /* Adjust modal position to account for sidebar */
+    @media (min-width: 992px) {
+        .modal-dialog {
+            margin-left: 250px;
+            margin-right: auto;
+            max-width: calc(100% - 270px);
+        }
+    }
+    
+    /* Make modal more compact and centered */
+    .modal-content {
+        max-height: 90vh;
+        margin: 2rem auto;
+        border-radius: 0.5rem;
+        border: 1px solid #dee2e6;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    
+    /* Style for the modal body */
+    .modal-body {
+        padding: 1.25rem;
+        overflow-y: auto;
+        max-height: calc(90vh - 120px);
+    }
+    
+    /* Make form elements more compact */
+    .form-label {
+        margin-bottom: 0.25rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .form-control, .form-select, .select2-selection {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+        min-height: calc(1.5em + 0.75rem);
+    }
+    
+    .row {
+        --bs-gutter-y: 0.75rem;
+    }
+    
+    /* Make the modal header more compact */
+    .modal-header {
+        padding: 0.75rem 1.25rem;
+    }
+    
+    /* Adjust the modal footer */
+    .modal-footer {
+        padding: 0.75rem 1.25rem;
+        background-color: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+    }
+</style>
+
 <!-- DataTables -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
 
@@ -73,9 +138,9 @@
                 @csrf
                 <input type="hidden" id="id" name="id">
 
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="modalTitle">Add Service Detail</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <div class="modal-header bg-primary text-white py-2">
+                    <h5 class="modal-title fs-6" id="modalTitle">Add Service Detail</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
                 <div class="modal-body">
@@ -83,13 +148,45 @@
 
                         <div class="col-md-6">
                             <label class="form-label">Service *</label>
-                            <select name="service_id" id="service_id" class="form-select" required>
-                                <option value="">Select Service</option>
-                                @foreach($services as $service)
-                                <option value="{{ $service->id }}">{{ $service->title }}</option>
-                                @endforeach
-                            </select>
+                            @if(isset($serviceDetail))
+                                <select name="service_id" id="service_id" class="form-select" required>
+                                    <option value="">Select Service</option>
+                                    @php
+                                        $usedServices = \App\Models\ServiceDetail::pluck('service_id')->toArray();
+                                    @endphp
+                                    @foreach($services as $service)
+                                        @if(!in_array($service->id, $usedServices) || $service->id == $serviceDetail->service_id)
+                                            <option value="{{ $service->id }}" {{ $service->id == $serviceDetail->service_id ? 'selected' : '' }}>
+                                                {{ $service->title }}
+                                            </option>
+                                        @endif
+                                    @endforeach
+                                </select>
+                            @else
+                                @php
+                                    $unusedServices = $services->filter(function($service) {
+                                        return !\App\Models\ServiceDetail::where('service_id', $service->id)->exists();
+                                    });
+                                    $firstUnusedService = $unusedServices->first();
+                                @endphp
+                                <input type="hidden" name="service_id" value="{{ $firstUnusedService->id ?? '' }}">
+                                <select class="form-select" disabled>
+                                    <option value="">Select Service</option>
+                                    @if($firstUnusedService)
+                                        <option value="{{ $firstUnusedService->id }}" selected>{{ $firstUnusedService->title }}</option>
+                                    @endif
+                                </select>
+                                @if(!$firstUnusedService)
+                                    <div class="alert alert-warning mt-2">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        All services already have details. Please edit existing service details or add new services first.
+                                    </div>
+                                @endif
+                            @endif
                             <div class="invalid-feedback">Required.</div>
+                            @if(isset($serviceDetail))
+                                <small class="text-muted">Note: Changing the service will replace the existing service details.</small>
+                            @endif
                         </div>
 
                         <div class="col-md-6">
@@ -116,12 +213,13 @@
 
                         <div class="col-12">
                             <label class="form-label">Short Description</label>
-                            <textarea id="short_description" name="short_description" class="form-control"></textarea>
+                            <textarea id="short_description" name="short_description" class="form-control" rows="2"></textarea>
                         </div>
 
                         <div class="col-12">
                             <label class="form-label">Description *</label>
-                            <textarea id="description" name="description" class="form-control" rows="6" required></textarea>
+                            <textarea id="description" name="description" class="form-control" rows="4"></textarea>
+                            <div class="invalid-feedback">Please enter a description.</div>
                         </div>
 
                         <div class="col-md-6">
@@ -139,9 +237,10 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label">Features</label>
-                            <select id="features" name="features[]" class="form-select select2" multiple></select>
+                        <div class="col-12 mb-3">
+                            <label for="features" class="form-label">Features *</label>
+                            <textarea class="form-control" id="features" name="features" rows="3" required></textarea>
+                            <small class="text-muted">Enter each feature on a new line</small>
                         </div>
 
                         <div class="col-md-6">
@@ -149,8 +248,9 @@
                             <select id="technologies" name="technologies[]" class="form-select select2" multiple></select>
                         </div>
 
-                        <div class="col-12">
-                            <hr><h5>SEO Settings</h5>
+                        <div class="col-12 mt-2">
+                            <hr class="my-2">
+                            <h6 class="text-muted mb-2">SEO Settings</h6>
                         </div>
 
                         <div class="col-md-6">
@@ -198,24 +298,25 @@
 
 
 // Delete Modal
-<div class="modal fade" id="deleteModal">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="text-danger">Delete Confirm</h5>
-                <button class="btn-close" data-bs-dismiss="modal"></button>
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content" style="width: 300px; margin: 0 auto;">
+            <div class="modal-header bg-danger text-white p-2 px-3">
+                <h6 class="modal-title m-0 fs-6">Delete Confirm</h6>
+                <button type="button" class="btn-close btn-close-white m-0 p-1" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <div class="modal-body">
-                <p>Are you sure you want to delete <b id="deleteServiceName"></b> ?</p>
+            <div class="modal-body p-2 px-3">
+                <p class="mb-2 small">Delete <strong id="deleteServiceName" class="text-danger"></strong>?</p>
             </div>
 
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button class="btn btn-danger" id="confirmDeleteBtn">
-                    <i class="fas fa-trash"></i> Delete
+            <div class="modal-footer p-2 px-3 justify-content-center">
+                <button type="button" class="btn btn-xs btn-outline-secondary py-0 me-2" data-bs-dismiss="modal">
+                    Cancel
                 </button>
-            </div>
+                <button type="button" class="btn btn-xs btn-danger py-0" id="confirmDeleteBtn">
+                    Delete
+                </button>
         </div>
     </div>
 </div>
@@ -239,220 +340,7 @@
 <!-- Toastr -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
+<!-- Custom JS for Service Details -->
+<script src="{{ asset('backend/js/details.js') }}"></script>
 
-<script>
-$(function() {
-
-    // DataTable Init
-    let table = $('#serviceDetailTable').DataTable({
-        processing: true,
-        serverSide: true,
-        ajax: "{{ route('admin.service-details.data') }}",
-        order: [[4, 'asc']],
-        columns: [
-            {data:'DT_RowIndex', orderable:false, searchable:false},
-            {data:'service_name'},
-            {data:'title'},
-            {data:'is_active'},
-            {data:'display_order'},
-            {data:'action', orderable:false, searchable:false},
-        ]
-    });
-
-
-    // Select2
-    $('.select2').select2({
-        tags: true,
-        tokenSeparators: [',']
-    });
-
-
-    // CKEditor Init
-    let editor;
-
-    function loadEditor() {
-        if (editor) {
-            editor.destroy().then(() => createEditor());
-        } else {
-            createEditor();
-        }
-    }
-
-    function createEditor() {
-        ClassicEditor.create(document.querySelector('#description'), {
-            toolbar: ['heading', '|', 'bold','italic','link','bulletedList','numberedList','undo','redo']
-        }).then(ed => editor = ed);
-    }
-
-
-    // Add Button
-    $('#addBtn').click(() => {
-        $('#serviceDetailForm')[0].reset();
-        $('#id').val('');
-        $('#modalTitle').text('Add Service Detail');
-        $('#imagePreview').html('');
-        $('.select2').val(null).trigger("change");
-
-        loadEditor();
-        new bootstrap.Modal('#serviceDetailModal').show();
-    });
-
-
-    // Image Preview
-    $('#featured_image').change(function() {
-        const file = this.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = e => $('#imagePreview').html(`<img src="${e.target.result}">`);
-        reader.readAsDataURL(file);
-    });
-
-
-    // Generate Slug
-    $('#generateSlug').click(function() {
-        $.post("{{ route('admin.service-details.generate-slug') }}",
-        {
-            title: $('#title').val(),
-            _token: '{{ csrf_token() }}'
-        },
-        res => $('#slug').val(res.slug));
-    });
-
-
-    // Save Form
-    $('#serviceDetailForm').submit(function(e) {
-        e.preventDefault();
-
-        if (editor) editor.updateSourceElement();
-
-        const id = $('#id').val();
-        const url = id ? `/admin/service-details/${id}` : `/admin/service-details`;
-        const formData = new FormData(this);
-
-        if (id) formData.append('_method', 'PUT');
-
-        $('#saveBtn').html(`<span class="spinner-border spinner-border-sm"></span> Saving...`).prop('disabled', true);
-
-        $.ajax({
-            url: url,
-            method: 'POST',
-            data: formData,
-            processData:false,
-            contentType:false,
-            success: res => {
-                toastr.success(res.message);
-                $('#serviceDetailModal').modal('hide');
-                table.ajax.reload();
-            },
-            error: err => toastr.error("Fix form errors!"),
-            complete: () => $('#saveBtn').html("Save").prop('disabled', false)
-        });
-    });
-
-
-    // Edit
-    $(document).on('click', '.editBtn', function() {
-
-        $.get(`/admin/service-details/${$(this).data('id')}/edit`, res => {
-
-            const d = res.data;
-
-            $('#id').val(d.id);
-            $('#service_id').val(d.service_id);
-            $('#title').val(d.title);
-            $('#slug').val(d.slug);
-            $('#short_description').val(d.short_description);
-            $('#display_order').val(d.display_order);
-            $('#is_active').prop('checked', d.is_active);
-
-            $('#meta_title').val(d.meta_title);
-            $('#meta_description').val(d.meta_description);
-            $('#meta_keywords').val(d.meta_keywords);
-
-            $('#features').val(d.features).trigger('change');
-            $('#technologies').val(d.technologies).trigger('change');
-
-            if (d.featured_image) {
-                $('#imagePreview').html(`<img src="/${d.featured_image}">`);
-            } else $('#imagePreview').html('');
-
-            loadEditor();
-            editor.setData(d.description);
-
-            $('#modalTitle').text("Edit Service Detail");
-            new bootstrap.Modal('#serviceDetailModal').show();
-        });
-    });
-
-
-    // View
-    $(document).on('click', '.viewBtn', function() {
-
-        $.get(`/admin/service-details/${$(this).data('id')}`, res => {
-
-            const d = res.data;
-
-            let html = `
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <p><b>Service:</b> ${d.service?.title}</p>
-                        <p><b>Title:</b> ${d.title}</p>
-                        <p><b>Slug:</b> ${d.slug}</p>
-                        <p><b>Status:</b> <span class="badge ${d.is_active ? 'bg-success' : 'bg-danger'}">${d.is_active ? 'Active' : 'Inactive'}</span></p>
-                        <p><b>Order:</b> ${d.display_order}</p>
-                    </div>
-
-                    <div class="col-md-6 text-center">
-                        ${d.featured_image ? `<img src="/${d.featured_image}" class="img-fluid rounded" style="max-height:200px">` : ''}
-                    </div>
-
-                    <div class="col-12">
-                        <h6>Short Description</h6>
-                        <p>${d.short_description ?? ''}</p>
-
-                        <h6>Description</h6>
-                        <div class="border p-3">${d.description}</div>
-
-                        <h6 class="mt-3">Features</h6>
-                        <ul>${d.features?.map(f => `<li>${f}</li>`).join('')}</ul>
-
-                        <h6 class="mt-3">Technologies</h6>
-                        <p>${d.technologies?.map(t => `<span class="badge bg-primary">${t}</span>`).join(' ')}</p>
-
-                        <h6 class="mt-3">SEO</h6>
-                        <p><b>Meta Title:</b> ${d.meta_title}</p>
-                        <p><b>Meta Description:</b> ${d.meta_description}</p>
-                        <p><b>Meta Keywords:</b> ${d.meta_keywords}</p>
-                    </div>
-                </div>
-            `;
-
-            $('#viewContent').html(html);
-            new bootstrap.Modal('#viewModal').show();
-        });
-    });
-
-
-    // Delete
-    let deleteId;
-
-    $(document).on('click', '.deleteBtn', function() {
-        deleteId = $(this).data('id');
-        $('#deleteServiceName').text($(this).data('name'));
-        new bootstrap.Modal('#deleteModal').show();
-    });
-
-    $('#confirmDeleteBtn').click(function() {
-        $.post(`/admin/service-details/${deleteId}`, {
-            _token: '{{ csrf_token() }}',
-            _method: 'DELETE'
-        }, res => {
-            toastr.success(res.message);
-            table.ajax.reload();
-            $('#deleteModal').modal('hide');
-        });
-    });
-
-});
-</script>
 @endpush

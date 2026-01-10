@@ -245,6 +245,23 @@ class PermissionTableSeeder extends Seeder
             'map_section_show'
         ];
         
+        $portfolioPermissions = [
+            'portfolio_management_access',
+            'portfolio_create',
+            'portfolio_edit',
+            'portfolio_delete',
+            'portfolio_show'
+        ];
+        
+        // Hero Section Permissions
+        $heroSectionPermissions = [
+            'hero_section_management_access',
+            'hero_section_create',
+            'hero_section_edit',
+            'hero_section_delete',
+            'hero_section_show'
+        ];
+        
         $permissions = array_merge(
             $pricingPlanPermissions,
             $projectPermissions,
@@ -265,7 +282,9 @@ class PermissionTableSeeder extends Seeder
             $jobListingPermissions,
             $officeHourPermissions,
             $contactInfoPermissions,
-            $mapSectionPermissions
+            $mapSectionPermissions,
+            $portfolioPermissions,
+            $heroSectionPermissions
         );
 
         // Create permissions if they don't exist
@@ -368,11 +387,25 @@ class PermissionTableSeeder extends Seeder
                 ['name' => $permission, 'guard_name' => 'admin']
             );
         }
-
-        // ====================
-        // Create Roles
-        // ====================
         
+        // Create and assign permissions for each portfolio permission
+        foreach ($portfolioPermissions as $permission) {
+            Permission::firstOrCreate(
+                ['name' => $permission, 'guard_name' => 'admin'],
+                ['name' => $permission, 'guard_name' => 'admin']
+            );
+        }
+
+        // Create and assign permissions for each hero section permission
+        foreach ($heroSectionPermissions as $permission) {
+            Permission::firstOrCreate(
+                ['name' => $permission, 'guard_name' => 'admin'],
+                ['name' => $permission, 'guard_name' => 'admin']
+            );
+        }
+
+        // Create Roles
+
         // Super Admin Role (admin guard) - has all permissions
         $superAdminAdminRole = Role::firstOrCreate(
             ['name' => 'super-admin', 'guard_name' => 'admin'],
@@ -416,6 +449,12 @@ class PermissionTableSeeder extends Seeder
             
             // Assign map section permissions to admin
             $adminRole->givePermissionTo($mapSectionPermissions);
+            
+            // Assign portfolio permissions to admin
+            $adminRole->givePermissionTo($portfolioPermissions);
+            
+            // Assign hero section permissions to admin
+            $adminRole->givePermissionTo($heroSectionPermissions);
         }
         
         // Admin Role (admin guard)

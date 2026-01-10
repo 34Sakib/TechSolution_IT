@@ -1,0 +1,132 @@
+@extends('backend.layouts.master')
+
+@section('title', 'Hero Section Settings')
+
+@push('styles')
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+@endpush
+
+@section('content')
+<div class="main-content">
+    <div class="content">
+
+        <div class="d-flex justify-content-between mb-4">
+            <h4>Hero Sections</h4>
+            <button class="btn btn-primary" id="addHeroBtn">
+                <i class="fas fa-plus"></i> Add Hero Section
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <table id="heroTable" class="table table-bordered table-striped w-100">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Button 1</th>
+                            <th>Button 2</th>
+                            <th>Image</th>
+                            <th>Status</th>
+                            <th width="120">Actions</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{{-- Add/Edit Modal --}}
+<div class="modal fade" id="heroModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="heroModalLabel">Add Hero Section</h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form id="heroForm" enctype="multipart/form-data">
+                @csrf
+                <input type="hidden" id="hero_id">
+
+                <div class="modal-body">
+
+                    <label>Title *</label>
+                    <input type="text" id="title" name="title" class="form-control" required>
+
+                    <label class="mt-3">Description *</label>
+                    <textarea id="description" name="description" class="form-control" rows="3" required></textarea>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label>Button 1 Text</label>
+                            <input type="text" id="button1_text" name="button1_text" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label>Button 1 URL</label>
+                            <input type="url" id="button1_url" name="button1_url" class="form-control">
+                        </div>
+
+                        <div class="col-md-6 mt-3">
+                            <label>Button 2 Text</label>
+                            <input type="text" id="button2_text" name="button2_text" class="form-control">
+                        </div>
+                        <div class="col-md-6 mt-3">
+                            <label>Button 2 URL</label>
+                            <input type="url" id="button2_url" name="button2_url" class="form-control">
+                        </div>
+                    </div>
+
+                    <label class="mt-3">Image</label>
+                    <input type="file" id="image" name="image" class="form-control" accept="image/*">
+                    <div id="imagePreview" class="mt-2"></div>
+
+                    <label class="mt-3">Status</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="1" selected>Active</option>
+                        <option value="0">Inactive</option>
+                    </select>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button class="btn btn-primary">Save</button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{{-- View Modal --}}
+<div class="modal fade" id="viewHeroModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">Hero Section Details</h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="viewHeroContent"></div>
+        </div>
+    </div>
+</div>
+
+@endsection
+
+@push('scripts')
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Custom Script for Hero Section Management -->
+<script src="{{ asset('backend/js/hero-section.js') }}"></script>
+
+@endpush

@@ -31,9 +31,11 @@ class ProcessController extends Controller
                         : '<span class="badge bg-danger">Inactive</span>';
                 })
                 ->addColumn('action', function($row) {
-                    $btn = '<button type="button" data-id="'.$row->id.'" class="btn btn-primary btn-sm viewBtn"><i class="fas fa-eye"></i></button>';
-                    $btn .= ' <button type="button" data-id="'.$row->id.'" class="btn btn-info btn-sm editBtn"><i class="fas fa-edit"></i></button>';
-                    $btn .= ' <button type="button" data-id="'.$row->id.'" class="btn btn-danger btn-sm deleteBtn"><i class="fas fa-trash"></i></button>';
+                    $btn = '<div class="btn-group" role="group">';
+                    $btn .= '<button type="button" data-id="'.$row->id.'" class="btn btn-primary btn-sm viewBtn"><i class="fas fa-eye"></i></button>';
+                    $btn .= '<button type="button" data-id="'.$row->id.'" class="btn btn-info btn-sm editBtn"><i class="fas fa-edit"></i></button>';
+                    $btn .= '<button type="button" data-id="'.$row->id.'" class="btn btn-danger btn-sm deleteBtn"><i class="fas fa-trash"></i></button>';
+                    $btn .= '</div>';
                     return $btn;
                 })
                 ->rawColumns(['status', 'action'])
