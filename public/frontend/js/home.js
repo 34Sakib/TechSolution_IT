@@ -162,4 +162,155 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // Testimonial Slider Functionality
+    const testimonialSlider = document.querySelector('.testimonial-slider');
+    const testimonialSlides = document.querySelectorAll('.testimonial-slide');
+    const prevBtn = document.getElementById('testimonialPrev');
+    const nextBtn = document.getElementById('testimonialNext');
+    const dots = document.querySelectorAll('.testimonial-dot');
+    
+    if (testimonialSlider && testimonialSlides.length > 0) {
+        let currentSlide = 0;
+        const totalSlides = testimonialSlides.length;
+        
+        // Initialize first slide
+        testimonialSlides[0].classList.add('active');
+        
+        // Function to show specific slide
+        function showSlide(index) {
+            // Hide all slides
+            testimonialSlides.forEach(slide => slide.classList.remove('active'));
+            
+            // Remove active class from all dots
+            dots.forEach(dot => dot.classList.remove('active'));
+            
+            // Show current slide
+            testimonialSlides[index].classList.add('active');
+            
+            // Activate corresponding dot
+            if (dots[index]) {
+                dots[index].classList.add('active');
+            }
+            
+            currentSlide = index;
+        }
+        
+        // Function to show next slide
+        function nextSlide() {
+            const nextIndex = (currentSlide + 1) % totalSlides;
+            showSlide(nextIndex);
+        }
+        
+        // Function to show previous slide
+        function prevSlide() {
+            const prevIndex = (currentSlide - 1 + totalSlides) % totalSlides;
+            showSlide(prevIndex);
+        }
+        
+        // Event listeners for navigation buttons
+        if (nextBtn) {
+            nextBtn.addEventListener('click', nextSlide);
+        }
+        
+        if (prevBtn) {
+            prevBtn.addEventListener('click', prevSlide);
+        }
+        
+        // Event listeners for dots
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                showSlide(index);
+            });
+        });
+        
+        // Auto-play functionality
+        let autoPlayInterval;
+        
+        function startAutoPlay() {
+            autoPlayInterval = setInterval(nextSlide, 6000); // Change slide every 6 seconds
+        }
+        
+        function stopAutoPlay() {
+            clearInterval(autoPlayInterval);
+        }
+        
+        // Start auto-play
+        startAutoPlay();
+        
+        // Pause auto-play on hover
+        testimonialSlider.addEventListener('mouseenter', stopAutoPlay);
+        testimonialSlider.addEventListener('mouseleave', startAutoPlay);
+        
+        // Pause auto-play when user interacts with navigation
+        [prevBtn, nextBtn].forEach(btn => {
+            if (btn) {
+                btn.addEventListener('mouseenter', stopAutoPlay);
+                btn.addEventListener('mouseleave', startAutoPlay);
+            }
+        });
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                prevSlide();
+                stopAutoPlay();
+                startAutoPlay();
+            } else if (e.key === 'ArrowRight') {
+                nextSlide();
+                stopAutoPlay();
+                startAutoPlay();
+            }
+        });
+        
+        // Touch/swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        testimonialSlider.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+        
+        testimonialSlider.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+        
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    nextSlide(); // Swipe left, go to next
+                } else {
+                    prevSlide(); // Swipe right, go to previous
+                }
+                stopAutoPlay();
+                startAutoPlay();
+            }
+        }
+        
+        // Add smooth height transitions for responsive behavior
+        function adjustSliderHeight() {
+            const activeSlide = testimonialSlides[currentSlide];
+            if (activeSlide) {
+                const slideHeight = activeSlide.offsetHeight;
+                testimonialSlider.style.height = slideHeight + 'px';
+            }
+        }
+        
+        // Adjust height on slide change
+        const originalShowSlide = showSlide;
+        showSlide = function(index) {
+            originalShowSlide(index);
+            setTimeout(adjustSliderHeight, 50); // Allow DOM to update
+        };
+        
+        // Initial height adjustment
+        setTimeout(adjustSliderHeight, 100);
+        
+        // Adjust height on window resize
+        window.addEventListener('resize', adjustSliderHeight);
+    }
 });

@@ -13,10 +13,16 @@
 
         <div class="d-flex justify-content-between mb-4">
             <h4>Hero Sections</h4>
-            <button class="btn btn-primary" id="addHeroBtn">
+            <button class="btn btn-primary" id="addHeroBtn" {{ $heros->count() > 0 ? 'disabled' : '' }}>
                 <i class="fas fa-plus"></i> Add Hero Section
             </button>
         </div>
+        
+        @if($heros->count() > 0)
+        <div class="alert alert-info mb-3">
+            <i class="fas fa-info-circle"></i> A hero section already exists. You can only edit or delete the existing one.
+        </div>
+        @endif
 
         <div class="card">
             <div class="card-body">
@@ -28,11 +34,39 @@
                             <th>Description</th>
                             <th>Button 1</th>
                             <th>Button 2</th>
-                            <th>Image</th>
+                            <th>Video Thumbnail</th>
                             <th>Status</th>
                             <th width="120">Actions</th>
                         </tr>
                     </thead>
+                    <tbody>
+                        @foreach($heros as $hero)
+                        <tr>
+                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $hero->title }}</td>
+                            <td>{{ $hero->description }}</td>
+                            <td>{{ $hero->button1_text }}</td>
+                            <td>{{ $hero->button2_text }}</td>
+                            <td>
+                                @if($hero->video_thumbnail)
+                                <img src="{{ asset($hero->video_thumbnail) }}" class="img-thumbnail" style="max-width: 200px;">
+                                @endif
+                            </td>
+                            <td>
+                                @if($hero->status == 1)
+                                <span class="badge bg-success">Active</span>
+                                @else
+                                <span class="badge bg-danger">Inactive</span>
+                                @endif
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#viewHeroModal" data-id="{{ $hero->id }}">View</button>
+                                <button class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#heroModal" data-id="{{ $hero->id }}">Edit</button>
+                                <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteHeroModal" data-id="{{ $hero->id }}">Delete</button>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
                 </table>
             </div>
         </div>
@@ -81,9 +115,18 @@
                         </div>
                     </div>
 
-                    <label class="mt-3">Image</label>
-                    <input type="file" id="image" name="image" class="form-control" accept="image/*">
-                    <div id="imagePreview" class="mt-2"></div>
+                    <div class="mb-3">
+                        <label>Video File</label>
+                        <input type="file" name="video" id="video" class="form-control" accept="video/*">
+                        <small class="text-muted">Max size: 100MB, Formats: MP4, MOV, AVI, WMV</small>
+                        <div id="videoPreview" class="mt-2"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label>Video Thumbnail (Optional)</label>
+                        <input type="file" name="video_thumbnail" id="video_thumbnail" class="form-control" accept="image/*">
+                        <small class="text-muted">Will be auto-generated if not provided</small>
+                        <div id="thumbnailPreview" class="mt-2"></div>
+                    </div>
 
                     <label class="mt-3">Status</label>
                     <select id="status" name="status" class="form-select">

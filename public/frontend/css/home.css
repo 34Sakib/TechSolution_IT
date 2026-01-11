@@ -50,6 +50,84 @@ body {
     z-index: 1;
 }
 
+/* Hero Video Styling */
+.hero-video {
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-video::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(13, 217, 253, 0.1));
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.hero-video:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+    border-color: rgba(52, 152, 219, 0.3);
+}
+
+.hero-video:hover::before {
+    opacity: 1;
+}
+
+/* Video container styling */
+.hero-section .col-lg-6:last-child {
+    position: relative;
+}
+
+.hero-section .col-lg-6:last-child::after {
+    content: '';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, var(--secondary), #0dd9fd);
+    border-radius: 50%;
+    opacity: 0.1;
+    animation: float 4s ease-in-out infinite;
+    z-index: -1;
+}
+
+/* Responsive video adjustments */
+@media (max-width: 991.98px) {
+    .hero-video {
+        max-width: 500px;
+        margin-bottom: 30px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .hero-video {
+        max-width: 400px;
+        border-radius: 15px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .hero-video {
+        max-width: 100%;
+        border-radius: 10px;
+    }
+}
+
 .section-title {
     font-size: 2.2rem;
     font-weight: 700;
@@ -633,5 +711,151 @@ body {
 
     100% {
         transform: scale(1);
+    }
+}
+
+/* Testimonial Slider Styles */
+.testimonial-slider-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 60px;
+}
+
+.testimonial-slider {
+    overflow: hidden;
+    border-radius: 15px;
+}
+
+.testimonial-slide {
+    display: none;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.testimonial-slide.active {
+    display: block;
+}
+
+.testimonial-slide .row {
+    margin: 0 -15px;
+}
+
+.testimonial-slide .col-lg-4,
+.testimonial-slide .col-md-6 {
+    padding: 0 15px;
+}
+
+.testimonial-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: linear-gradient(135deg, #3498db, #0dd9fd);
+    color: white;
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+}
+
+.testimonial-nav:hover {
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+}
+
+.testimonial-nav.prev {
+    left: -25px;
+}
+
+.testimonial-nav.next {
+    right: -25px;
+}
+
+.testimonial-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.testimonial-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #3498db;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.testimonial-dot.active {
+    background: linear-gradient(135deg, #3498db, #0dd9fd);
+    transform: scale(1.2);
+}
+
+.testimonial-dot:hover {
+    background: rgba(52, 152, 219, 0.3);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive adjustments for testimonial slider */
+@media (max-width: 991px) {
+    .testimonial-slider-container {
+        padding: 0 50px;
+    }
+    
+    .testimonial-slide .col-md-6 {
+        margin-bottom: 30px;
+    }
+}
+
+@media (max-width: 768px) {
+    .testimonial-slider-container {
+        padding: 0 40px;
+    }
+    
+    .testimonial-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+    }
+    
+    .testimonial-nav.prev {
+        left: -20px;
+    }
+    
+    .testimonial-nav.next {
+        right: -20px;
+    }
+    
+    .testimonial-slide .col-md-6 {
+        margin-bottom: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .testimonial-slider-container {
+        padding: 0 30px;
+    }
+    
+    .testimonial-slide .col-md-6 {
+        width: 100%;
+        margin-bottom: 20px;
     }
 }

@@ -12,10 +12,10 @@ $(document).ready(function() {
             { data: 'button1_text', name: 'button1_text' },
             { data: 'button2_text', name: 'button2_text' },
             { 
-                data: 'image', 
-                name: 'image',
+                data: 'video_thumbnail', 
+                name: 'video_thumbnail',
                 render: function(data) {
-                    return data ? `<img src="/${data}" style="width:50px; height:50px; object-fit:cover;">` : 'No Image';
+                    return data ? `<img src="/${data}" style="width:50px; height:50px; object-fit:cover;">` : 'No Thumbnail';
                 }
             },
             { 
@@ -50,20 +50,42 @@ $(document).ready(function() {
 
     // Show Add Modal
     $('#addHeroBtn').on('click', function() {
+        // Check if button is disabled
+        if ($(this).prop('disabled')) {
+            toastr.warning('A hero section already exists. You can only edit the existing one.');
+            return;
+        }
+        
         $('#heroForm')[0].reset();
         $('#hero_id').val('');
-        $('#imagePreview').html('');
+        $('#videoPreview').html('');
+        $('#thumbnailPreview').html('');
         $('#heroModalLabel').text('Add Hero Section');
         $('#heroModal').modal('show');
     });
 
-    // Image Preview
-    $('#image').on('change', function() {
-        var reader = new FileReader();
-        reader.onload = function(e) {
-            $('#imagePreview').html(`<img src="${e.target.result}" style="width:100px; height:100px; object-fit:cover;">`);
+    // Video Preview
+    $('#video').on('change', function() {
+        var file = this.files[0];
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                $('#videoPreview').html(`<video src="${e.target.result}" style="width:200px; height:150px; object-fit:cover;" controls></video>`);
+            }
+            reader.readAsDataURL(file);
         }
-        reader.readAsDataURL(this.files[0]);
+    });
+
+    // Thumbnail Preview
+    $('#video_thumbnail').on('change', function() {
+        var file = this.files[0];
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                $('#thumbnailPreview').html(`<img src="${e.target.result}" style="width:100px; height:100px; object-fit:cover;">`);
+            }
+            reader.readAsDataURL(file);
+        }
     });
 
     // Add/Edit Form Submit
@@ -136,11 +158,19 @@ $(document).ready(function() {
                                         ${data.status ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>'}
                                     </div>
                                 </div>
-                                ${data.image ? `
+                                ${data.video ? `
                                 <div class="row mb-3">
-                                    <div class="col-md-4 fw-bold">Image:</div>
+                                    <div class="col-md-4 fw-bold">Video:</div>
                                     <div class="col-md-8">
-                                        <img src="/${data.image}" class="img-fluid" style="max-height: 200px;">
+                                        <video src="/${data.video}" class="img-fluid" style="max-height: 200px;" controls></video>
+                                    </div>
+                                </div>
+                                ` : ''}
+                                ${data.video_thumbnail ? `
+                                <div class="row mb-3">
+                                    <div class="col-md-4 fw-bold">Video Thumbnail:</div>
+                                    <div class="col-md-8">
+                                        <img src="/${data.video_thumbnail}" class="img-fluid" style="max-height: 200px;">
                                     </div>
                                 </div>
                                 ` : ''}
@@ -172,7 +202,8 @@ $(document).ready(function() {
             $('#button2_text').val(data.button2_text);
             $('#button2_url').val(data.button2_url);
             $('#status').val(data.status ? 1 : 0);
-            $('#imagePreview').html(data.image ? `<img src="/${data.image}" style="width:100px;height:100px;object-fit:cover;">` : '');
+            $('#videoPreview').html(data.video ? `<video src="/${data.video}" style="width:200px;height:150px;object-fit:cover;" controls></video>` : '');
+            $('#thumbnailPreview').html(data.video_thumbnail ? `<img src="/${data.video_thumbnail}" style="width:100px;height:100px;object-fit:cover;">` : '');
             $('#heroModalLabel').text('Edit Hero Section');
             $('#heroModal').modal('show');
         });

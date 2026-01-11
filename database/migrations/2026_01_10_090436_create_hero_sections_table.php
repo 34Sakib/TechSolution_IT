@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('button1_url');
             $table->string('button2_text');
             $table->string('button2_url');
-            $table->string('image')->nullable();
+            $table->string('video')->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

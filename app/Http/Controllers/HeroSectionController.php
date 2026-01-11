@@ -10,9 +10,10 @@ class HeroSectionController extends Controller
 {
     public function index(Request $request)
     {
+        $heros = HeroSection::latest()->get();
+        
         if ($request->ajax()) {
-            $data = HeroSection::latest()->get();
-            return DataTables::of($data)
+            return DataTables::of($heros)
                 ->addIndexColumn()
                 ->addColumn('status', function($row) {
                     return $row->status ? 
@@ -28,8 +29,8 @@ class HeroSectionController extends Controller
                 ->rawColumns(['status', 'action'])
                 ->make(true);
         }
-
-        return view('backend.hero-section.index');
+        
+        return view('backend.hero-section.index', compact('heros'));
     }
 
     public function store(Request $request)
@@ -41,17 +42,29 @@ class HeroSectionController extends Controller
             'button1_url' => 'required|string|max:255',
             'button2_text' => 'required|string|max:255',
             'button2_url' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'video' => 'nullable|mimetypes:video/mp4,video/quicktime,video/x-msvideo,video/x-ms-wmv|max:102400',
+            'video_thumbnail' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'status' => 'boolean'
         ]);
 
-        $data = $request->except('image');
+        $data = $request->except(['video', 'video_thumbnail']);
         
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $image->move(public_path('uploads/hero-section'), $imageName);
-            $data['image'] = 'uploads/hero-section/' . $imageName;
+        if ($request->hasFile('video')) {
+            $video = $request->file('video');
+            $videoName = 'hero_video_' . time() . '.' . $video->getClientOriginalExtension();
+            $video->move(public_path('uploads/hero-section/videos'), $videoName);
+            $data['video'] = 'uploads/hero-section/videos/' . $videoName;
+            
+            // If no thumbnail is uploaded, generate one from the video (you'll need to implement this)
+            if ($request->hasFile('video_thumbnail')) {
+                $thumbnail = $request->file('video_thumbnail');
+                $thumbnailName = 'thumb_' . time() . '.' . $thumbnail->getClientOriginalExtension();
+                $thumbnail->move(public_path('uploads/hero-section/thumbnails'), $thumbnailName);
+                $data['video_thumbnail'] = 'uploads/hero-section/thumbnails/' . $thumbnailName;
+            } else {
+                // Optionally generate thumbnail from video
+                // $data['video_thumbnail'] = $this->generateVideoThumbnail($video);
+            }
         }
 
         HeroSection::create($data);
@@ -74,23 +87,34 @@ class HeroSectionController extends Controller
             'button1_url' => 'required|string|max:255',
             'button2_text' => 'required|string|max:255',
             'button2_url' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'video' => 'nullable|mimetypes:video/mp4,video/quicktime,video/x-msvideo,video/x-ms-wmv|max:102400',
+            'video_thumbnail' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'status' => 'boolean'
         ]);
 
         $hero = HeroSection::find($id);
-        $data = $request->except('image');
+        $data = $request->except(['video', 'video_thumbnail']);
 
-        if ($request->hasFile('image')) {
-            // Delete old image
-            if ($hero->image && file_exists(public_path($hero->image))) {
-                unlink(public_path($hero->image));
+        if ($request->hasFile('video')) {
+            // Delete old video and thumbnail
+            if ($hero->video && file_exists(public_path($hero->video))) {
+                unlink(public_path($hero->video));
+            }
+            if ($hero->video_thumbnail && file_exists(public_path($hero->video_thumbnail))) {
+                unlink(public_path($hero->video_thumbnail));
             }
 
-            $image = $request->file('image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $image->move(public_path('uploads/hero-section'), $imageName);
-            $data['image'] = 'uploads/hero-section/' . $imageName;
+            $video = $request->file('video');
+            $videoName = 'hero_video_' . time() . '.' . $video->getClientOriginalExtension();
+            $video->move(public_path('uploads/hero-section/videos'), $videoName);
+            $data['video'] = 'uploads/hero-section/videos/' . $videoName;
+            
+            if ($request->hasFile('video_thumbnail')) {
+                $thumbnail = $request->file('video_thumbnail');
+                $thumbnailName = 'thumb_' . time() . '.' . $thumbnail->getClientOriginalExtension();
+                $thumbnail->move(public_path('uploads/hero-section/thumbnails'), $thumbnailName);
+                $data['video_thumbnail'] = 'uploads/hero-section/thumbnails/' . $thumbnailName;
+            }
         }
 
         $hero->update($data);
@@ -102,8 +126,12 @@ class HeroSectionController extends Controller
     {
         $hero = HeroSection::find($id);
         
-        if ($hero->image && file_exists(public_path($hero->image))) {
-            unlink(public_path($hero->image));
+        // Delete video and thumbnail if they exist
+        if ($hero->video && file_exists(public_path($hero->video))) {
+            unlink(public_path($hero->video));
+        }
+        if ($hero->video_thumbnail && file_exists(public_path($hero->video_thumbnail))) {
+            unlink(public_path($hero->video_thumbnail));
         }
         
         $hero->delete();
