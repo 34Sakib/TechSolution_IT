@@ -30,6 +30,174 @@
     .feature-item { display: flex; align-items: center; margin-bottom: 10px; }
     .feature-item input { flex: 1; }
     .feature-item button { margin-left: 5px; }
+    
+    /* Responsive styles */
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 1rem 0.5rem;
+        }
+        
+        .card {
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+        }
+        
+        .card-body {
+            padding: 1rem;
+        }
+        
+        .d-flex.justify-content-between {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch !important;
+        }
+        
+        .d-flex.justify-content-between h4 {
+            text-align: center;
+            margin-bottom: 0;
+        }
+        
+        /* DataTables responsive */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+        
+        #pricingPlansTable {
+            font-size: 0.875rem;
+        }
+        
+        #pricingPlansTable th,
+        #pricingPlansTable td {
+            padding: 0.5rem;
+            white-space: nowrap;
+        }
+        
+        /* Hide less important columns on mobile */
+        @media (max-width: 576px) {
+            #pricingPlansTable th:nth-child(5),
+            #pricingPlansTable td:nth-child(5) {
+                display: none;
+            }
+        }
+        
+        /* Modal responsive */
+        .modal-dialog {
+            margin: 0.5rem;
+            max-width: calc(100% - 1rem);
+        }
+        
+        .modal-body {
+            padding: 1rem;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+        
+        .modal-footer {
+            padding: 0.75rem 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .modal-footer .btn {
+            flex: 1;
+            min-width: 100px;
+        }
+        
+        /* Form responsive */
+        .row {
+            margin: 0;
+        }
+        
+        .row .col-md-6,
+        .row .col-md-3,
+        .row .col-md-12 {
+            padding: 0 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control {
+            font-size: 0.875rem;
+        }
+        
+        .form-label {
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        /* Button responsive */
+        .btn {
+            font-size: 0.875rem;
+            padding: 0.5rem 1rem;
+        }
+        
+        /* Feature items responsive */
+        .feature-item {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.5rem;
+        }
+        
+        .feature-item input {
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-item button {
+            margin-left: 0;
+            width: 100%;
+        }
+        
+        /* Input group responsive */
+        .input-group {
+            flex-direction: column;
+        }
+        
+        .input-group .input-group-text {
+            border-radius: 0.375rem 0.375rem 0 0;
+            border-bottom: none;
+            margin-bottom: -1px;
+        }
+        
+        .input-group .form-control {
+            border-radius: 0 0 0.375rem 0.375rem;
+        }
+        
+        /* Select2 responsive */
+        .select2-container {
+            width: 100% !important;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .container-fluid {
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+        }
+        
+        h4 {
+            font-size: 1.1rem;
+        }
+        
+        .modal-header h5 {
+            font-size: 1rem;
+        }
+        
+        .form-control {
+            padding: 0.375rem 0.5rem;
+        }
+        
+        .btn {
+            font-size: 0.8rem;
+            padding: 0.375rem 0.75rem;
+        }
+        
+        /* Hide more columns on very small screens */
+        @media (max-width: 480px) {
+            #pricingPlansTable th:nth-child(3),
+            #pricingPlansTable td:nth-child(3) {
+                display: none;
+            }
+        }
+    }
 </style>
 @endpush
 

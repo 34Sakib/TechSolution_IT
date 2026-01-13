@@ -10,8 +10,11 @@ $(document).ready(function() {
         processing: true,
         serverSide: true,
         ajax: "/admin/contact-information",
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
         columns: [
-            { data: 'DT_RowIndex', orderable: false, searchable: false },
+            { data: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center' },
             { data: 'type' },
             { data: 'value' },
             { data: 'link', render: data => data ? `<a href="${data}" target="_blank">${data.length > 30 ? data.substring(0,30)+'...' : data}</a>` : 'N/A' },
@@ -19,9 +22,21 @@ $(document).ready(function() {
             { data: 'status', orderable: false, searchable: false,
               render: data => data == 1 ? '<span class="badge bg-success badge-status">Active</span>' : '<span class="badge bg-secondary badge-status">Inactive</span>'
             },
-            { data: 'action', orderable: false, searchable: false },
+            { data: 'action', orderable: false, searchable: false, className: 'text-center' },
         ],
         order: [[0,'asc']],
+        language: {
+            search: "_INPUT_",
+            searchPlaceholder: "Search contact information...",
+            lengthMenu: "Show _MENU_ entries",
+            info: "Showing _START_ to _END_ of _TOTAL_ entries",
+            paginate: {
+                first: "First",
+                last: "Last",
+                next: "Next",
+                previous: "Previous"
+            }
+        }
     });
 
     // CREATE

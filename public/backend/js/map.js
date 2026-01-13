@@ -8,16 +8,31 @@ $(document).ready(function() {
         processing: true,
         serverSide: true,
         ajax: '/admin/map-sections',
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
         columns: [
-            {data: 'DT_RowIndex', orderable: false, searchable: false},
+            {data: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center'},
             {data: 'title', name: 'title'},
             {data: 'address', name: 'address'},
             {data: 'coordinates', name: 'coordinates', orderable: false, searchable: false},
             {data: 'status', name: 'is_active', orderable: false, searchable: false, render: data => data ? '<span class="badge bg-success badge-status">Active</span>' : '<span class="badge bg-secondary badge-status">Inactive</span>'},
-            {data: 'sort_order', name: 'sort_order'},
-            {data: 'action', orderable: false, searchable: false},
+            {data: 'sort_order', name: 'sort_order', className: 'text-center'},
+            {data: 'action', orderable: false, searchable: false, className: 'text-center'},
         ],
         order: [[1, 'asc']],
+        language: {
+            search: "_INPUT_",
+            searchPlaceholder: "Search map sections...",
+            lengthMenu: "Show _MENU_ entries",
+            info: "Showing _START_ to _END_ of _TOTAL_ entries",
+            paginate: {
+                first: "First",
+                last: "Last",
+                next: "Next",
+                previous: "Previous"
+            }
+        }
     });
 
     $('#addMapSectionBtn').click(() => {

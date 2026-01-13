@@ -8,16 +8,20 @@ $(function () {
     const table = $('#pricingPlansTable').DataTable({
         processing: true,
         serverSide: true,
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
         ajax: {
             url: "/admin/pricing-plans",
             type: 'GET'
         },
         columns: [
-            {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
+            {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center'},
             {data: 'name', name: 'name'},
             {
                 data: 'price',
                 name: 'price',
+                className: 'text-center',
                 render: function(data, type, row) {
                     return data;
                 }
@@ -25,6 +29,9 @@ $(function () {
             {
                 data: 'is_featured',
                 name: 'is_featured',
+                orderable: false,
+                searchable: false,
+                className: 'text-center',
                 render: function(data) {
                     return data ? '<span class="badge bg-warning">Featured</span>' : '';
                 }
@@ -32,6 +39,9 @@ $(function () {
             {
                 data: 'is_active',
                 name: 'is_active',
+                orderable: false,
+                searchable: false,
+                className: 'text-center',
                 render: function(data) {
                     return data ? 
                         '<span class="badge bg-success">Active</span>' : 
@@ -70,6 +80,18 @@ $(function () {
             }
         ],
         order: [[5, 'desc']],
+        language: {
+            search: "_INPUT_",
+            searchPlaceholder: "Search pricing plans...",
+            lengthMenu: "Show _MENU_ entries",
+            info: "Showing _START_ to _END_ of _TOTAL_ entries",
+            paginate: {
+                first: "First",
+                last: "Last",
+                next: "Next",
+                previous: "Previous"
+            }
+        },
         responsive: true,
         drawCallback: function(settings) {
             // Re-initialize tooltips after table redraw

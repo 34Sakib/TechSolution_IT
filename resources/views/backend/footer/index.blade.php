@@ -5,6 +5,160 @@
 @push('styles')
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+
+<style>
+    /* Responsive styles */
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 1rem 0.5rem;
+        }
+        
+        .card {
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+        }
+        
+        .card-body {
+            padding: 1rem;
+        }
+        
+        .d-flex.justify-content-between {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch !important;
+        }
+        
+        .d-flex.justify-content-between h4 {
+            text-align: center;
+            margin-bottom: 0;
+        }
+        
+        /* DataTables responsive */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
+        
+        #footerTable {
+            font-size: 0.875rem;
+        }
+        
+        #footerTable th,
+        #footerTable td {
+            padding: 0.5rem;
+            white-space: nowrap;
+        }
+        
+        /* Hide less important columns on mobile */
+        @media (max-width: 576px) {
+            #footerTable th:nth-child(3),
+            #footerTable td:nth-child(3),
+            #footerTable th:nth-child(4),
+            #footerTable td:nth-child(4) {
+                display: none;
+            }
+        }
+        
+        /* Modal responsive */
+        .modal-dialog {
+            margin: 0.5rem;
+            max-width: calc(100% - 1rem);
+        }
+        
+        .modal-body {
+            padding: 1rem;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+        
+        .modal-footer {
+            padding: 0.75rem 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .modal-footer .btn {
+            flex: 1;
+            min-width: 100px;
+        }
+        
+        /* Form responsive */
+        .row {
+            margin: 0;
+        }
+        
+        .row .col-md-6 {
+            padding: 0 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control {
+            font-size: 0.875rem;
+        }
+        
+        .form-label {
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        /* Button responsive */
+        .btn {
+            font-size: 0.875rem;
+            padding: 0.5rem 1rem;
+        }
+        
+        /* Action buttons responsive */
+        .btn-group-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .btn-group-vertical .btn {
+            margin-bottom: 0.25rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .container-fluid {
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+        }
+        
+        h4 {
+            font-size: 1.1rem;
+        }
+        
+        .modal-header h5 {
+            font-size: 1rem;
+        }
+        
+        .form-control {
+            padding: 0.375rem 0.5rem;
+        }
+        
+        .btn {
+            font-size: 0.8rem;
+            padding: 0.375rem 0.75rem;
+        }
+        
+        /* Hide more columns on very small screens */
+        @media (max-width: 480px) {
+            #footerTable th:nth-child(2),
+            #footerTable td:nth-child(2) {
+                display: none;
+            }
+        }
+        
+        /* Stack action buttons vertically on very small screens */
+        .btn-group-vertical {
+            width: 100%;
+        }
+        
+        .btn-group-vertical .btn {
+            width: 100%;
+        }
+    }
+</style>
 @endpush
 
 @section('content')

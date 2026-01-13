@@ -4,9 +4,12 @@ $(document).ready(function() {
     var dataTable = $('#heroTable').DataTable({
         processing: true,
         serverSide: true,
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
         ajax: '/admin/hero-sections',
         columns: [
-            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center' },
             { data: 'title', name: 'title' },
             { data: 'description', name: 'description' },
             { data: 'button1_text', name: 'button1_text' },
@@ -14,24 +17,34 @@ $(document).ready(function() {
             { 
                 data: 'video_thumbnail', 
                 name: 'video_thumbnail',
+                orderable: false,
+                searchable: false,
+                className: 'text-center',
                 render: function(data) {
-                    return data ? `<img src="/${data}" style="width:50px; height:50px; object-fit:cover;">` : 'No Thumbnail';
+                    return data ? `<img src="/${data}" style="width:50px; height:50px; object-fit:cover;" class="img-thumbnail">` : 'No Thumbnail';
                 }
             },
             { 
                 data: 'status', 
                 name: 'status',
                 orderable: false,
-                searchable: false
+                searchable: false,
+                className: 'text-center',
+                render: function(data) {
+                    return data == 1 ? 
+                        '<span class="badge bg-success">Active</span>' : 
+                        '<span class="badge bg-danger">Inactive</span>';
+                }
             },
             { 
                 data: 'action', 
                 name: 'action', 
                 orderable: false, 
                 searchable: false,
+                className: 'text-center',
                 render: function(data, type, row) {
                     return `
-                        <div class="d-flex gap-1">
+                        <div class="d-flex gap-1 flex-wrap">
                             <button class="btn btn-sm btn-info view-hero" data-id="${row.id}" title="View">
                                 <i class="fas fa-eye"></i>
                             </button>
@@ -45,7 +58,19 @@ $(document).ready(function() {
                     `;
                 } 
             }
-        ]
+        ],
+        language: {
+            search: "_INPUT_",
+            searchPlaceholder: "Search hero sections...",
+            lengthMenu: "Show _MENU_ entries",
+            info: "Showing _START_ to _END_ of _TOTAL_ entries",
+            paginate: {
+                first: "First",
+                last: "Last",
+                next: "Next",
+                previous: "Previous"
+            }
+        }
     });
 
     // Show Add Modal

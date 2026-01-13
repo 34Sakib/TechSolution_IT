@@ -8,14 +8,29 @@ $(function(){
     const table = $('#footerTable').DataTable({
         processing: true,
         serverSide: true,
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
         ajax: "/admin/footer-settings",
         columns: [
-            { data: 'DT_RowIndex', orderable:false, searchable:false },
+            { data: 'DT_RowIndex', orderable:false, searchable:false, className: 'text-center' },
             { data: 'company_name' },
             { data: 'email' },
             { data: 'phone' },
-            { data: 'action', orderable:false, searchable:false }
-        ]
+            { data: 'action', orderable:false, searchable:false, className: 'text-center' }
+        ],
+        language: {
+            search: "_INPUT_",
+            searchPlaceholder: "Search footer settings...",
+            lengthMenu: "Show _MENU_ entries",
+            info: "Showing _START_ to _END_ of _TOTAL_ entries",
+            paginate: {
+                first: "First",
+                last: "Last",
+                next: "Next",
+                previous: "Previous"
+            }
+        }
     });
 
     // Create

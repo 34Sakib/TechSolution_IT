@@ -6,11 +6,25 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize DataTable
     const table = $('#usersTable').DataTable({
         order: [[0, 'desc']],
-        pageLength: 25,
+        pageLength: 10,
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
         responsive: true,
         columnDefs: [
-            { orderable: false, targets: [6] } // Disable sorting on actions column
-        ]
+            { orderable: false, targets: [6] }, // Disable sorting on actions column
+            { className: "text-center", targets: [0, 5, 6] } // Center specific columns
+        ],
+        language: {
+            search: "_INPUT_",
+            searchPlaceholder: "Search users...",
+            lengthMenu: "Show _MENU_ entries",
+            info: "Showing _START_ to _END_ of _TOTAL_ entries",
+            paginate: {
+                first: "First",
+                last: "Last",
+                next: "Next",
+                previous: "Previous"
+            }
+        }
     });
 
     // Handle edit button click
