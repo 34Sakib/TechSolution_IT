@@ -45,9 +45,11 @@ class ServiceController extends Controller
             'description'=>'nullable|string',
             'icon'=>'required|string|max:100',
             'is_active'=>'nullable|boolean',
+            'sort_order'=>'nullable|integer',
         ]);
         $validated['slug'] = Str::slug($validated['title']);
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['sort_order'] = $request->input('sort_order', 0);
         $service = Service::create($validated);
 
         return response()->json(['success'=>true,'message'=>'Service saved successfully','data'=>$service]);
@@ -97,10 +99,12 @@ class ServiceController extends Controller
                 'description' => 'nullable|string',
                 'icon' => 'required|string|max:100',
                 'is_active' => 'nullable|boolean',
+                'sort_order' => 'nullable|integer',
             ]);
             
             $validated['slug'] = Str::slug($validated['title']);
             $validated['is_active'] = $request->boolean('is_active');
+            $validated['sort_order'] = $request->input('sort_order', 0);
             
             $service->update($validated);
 

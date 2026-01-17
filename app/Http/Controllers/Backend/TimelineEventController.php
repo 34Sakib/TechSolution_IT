@@ -41,6 +41,7 @@ class TimelineEventController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'is_active' => 'boolean',
+            'sort_order' => 'nullable|integer',
         ]);
         TimelineEvent::create($request->all());
         return response()->json(['success' => 'Timeline event created successfully.']);
@@ -65,6 +66,7 @@ class TimelineEventController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'is_active' => 'boolean',
+            'sort_order' => 'nullable|integer',
         ]);
         
         $event = TimelineEvent::findOrFail($id);

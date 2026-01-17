@@ -38,6 +38,7 @@ $(function () {
             $('#year').val(response.year);
             $('#title').val(response.title);
             $('#description').val(response.description);
+            $('#sort_order').val(response.sort_order || 0);
             $('#is_active').prop('checked', response.is_active);
             timelineModal.show();
         }).fail(function() {
@@ -55,6 +56,12 @@ $(function () {
             $('#viewStatus').text(response.is_active ? 'Active' : 'Inactive')
                 .removeClass('bg-success bg-danger')
                 .addClass(response.is_active ? 'bg-success' : 'bg-danger');
+            
+            // Add sort order to view if needed
+            if (response.sort_order !== undefined) {
+                $('#viewDescription').after(`<p><strong>Sort Order:</strong> ${response.sort_order}</p>`);
+            }
+            
             viewModal.show();
         }).fail(function() {
             toastr.error('Failed to load event details');

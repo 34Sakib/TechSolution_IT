@@ -52,12 +52,17 @@ $(function(){
             ? "/admin/footer-settings"
             : `/admin/footer-settings/${id}`;
 
-        let formData = $(this).serialize() + (method === 'PUT' ? '&_method=PUT' : '');
+        let formData = new FormData(this);
+        if (method === 'PUT') {
+            formData.append('_method', 'PUT');
+        }
 
         $.ajax({
             url: url,
-            type: method === 'POST' ? 'POST' : 'PUT',
+            type: 'POST',
             data: formData,
+            processData: false,
+            contentType: false,
             success: function(res){
                 if(res.success){
                     toastr.success(res.message);
@@ -85,6 +90,7 @@ $(function(){
                 $('#twitter_url').val(f.twitter_url);
                 $('#linkedin_url').val(f.linkedin_url);
                 $('#instagram_url').val(f.instagram_url);
+                $('#youtube_url').val(f.youtube_url);
                 $('#address').val(f.address);
                 $('#phone').val(f.phone);
                 $('#email').val(f.email);
@@ -106,11 +112,13 @@ $(function(){
 
                 let html = `
                     <p><strong>Company:</strong> ${f.company_name}</p>
+                    ${f.logo ? `<p><strong>Logo:</strong><br><img src="/${f.logo}" alt="Company Logo" style="max-height: 80px;" class="img-thumbnail"></p>` : ''}
                     <p><strong>Description:</strong> ${f.description ?? ''}</p>
                     <p><strong>Facebook:</strong> ${f.facebook_url}</p>
                     <p><strong>Twitter:</strong> ${f.twitter_url}</p>
                     <p><strong>LinkedIn:</strong> ${f.linkedin_url}</p>
                     <p><strong>Instagram:</strong> ${f.instagram_url}</p>
+                    <p><strong>YouTube:</strong> ${f.youtube_url}</p>
                     <p><strong>Address:</strong> ${f.address}</p>
                     <p><strong>Phone:</strong> ${f.phone}</p>
                     <p><strong>Email:</strong> ${f.email}</p>

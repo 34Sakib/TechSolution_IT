@@ -212,7 +212,22 @@
                     <label>Company Name *</label>
                     <input type="text" id="company_name" name="company_name" class="form-control">
 
-                    <label class="mt-3">Description</label>
+                    <label class="mt-3">Company Logo</label>
+                    <input type="file" id="logo" name="logo" class="form-control" accept="image/*">
+                    <div class="mb-3">
+                        <small class="text-muted">Upload company logo (PNG, JPG, JPEG recommended)</small>
+                    </div>
+                    @if(isset($footer) && $footer->logo)
+                        <div class="mt-2">
+                            <img src="{{ asset($footer->logo) }}" alt="Current Logo" style="max-height: 60px;" class="img-thumbnail">
+                            <br>
+                            <small class="text-muted">Current logo: {{ $footer->logo }}</small>
+                        </div>
+                    @endif
+
+                    <div class="mt-3">
+                        <label>Description</label>
+                    </div>
                     <textarea id="description" name="description" class="form-control"></textarea>
 
                     <div class="row mt-3">
@@ -233,6 +248,11 @@
                         <div class="col-md-6 mt-3">
                             <label>Instagram URL</label>
                             <input type="text" id="instagram_url" name="instagram_url" class="form-control">
+                        </div>
+
+                        <div class="col-md-6 mt-3">
+                            <label>YouTube URL</label>
+                            <input type="text" id="youtube_url" name="youtube_url" class="form-control">
                         </div>
                     </div>
 

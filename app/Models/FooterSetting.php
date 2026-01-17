@@ -11,11 +11,13 @@ class FooterSetting extends Model
 
     protected $fillable = [
         'company_name',
+        'logo',
         'description',
         'facebook_url',
         'twitter_url',
         'linkedin_url',
         'instagram_url',
+        'youtube_url',
         'address',
         'phone',
         'email'
@@ -30,6 +32,7 @@ class FooterSetting extends Model
     {
         return static::firstOrCreate([], [
             'company_name' => 'TechSolutions',
+            'logo' => null,
             'description' => 'We provide innovative IT solutions to help businesses thrive in the digital era. Our team of experts is dedicated to delivering exceptional results.',
             'facebook_url' => '#',
             'twitter_url' => '#',

@@ -18,6 +18,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('icon')->nullable();
             $table->integer('display_order')->default(0);
+            $table->integer('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->text('meta_title')->nullable();
             $table->text('meta_description')->nullable();

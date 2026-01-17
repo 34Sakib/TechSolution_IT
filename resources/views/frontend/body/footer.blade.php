@@ -10,7 +10,14 @@
         <div class="row gy-4">
             <!-- Company Info -->
             <div class="col-lg-4 col-md-6">
-                <h4 class="footer-title">{{ $footer->company_name }}</h4>
+                @if($footer->logo)
+                    <div class="footer-logo mb-3">
+                        <a href="{{ route('welcome') }}" style="text-decoration: none;">
+                            <img src="{{ asset($footer->logo) }}" alt="{{ $footer->company_name }}" style="max-height: 60px;">
+                        </a>
+                    </div>
+                @endif
+                <h4 class="footer-title"><a href="{{ route('welcome') }}" style="color: inherit; text-decoration: none;">{{ $footer->company_name }}</a></h4>
                 @if($footer->description)
                     <p class="footer-desc">{{ $footer->description }}</p>
                 @endif
@@ -27,6 +34,9 @@
                     @endif
                     @if($footer->instagram_url)
                         <a href="{{ $footer->instagram_url }}" target="_blank"><i class="fab fa-instagram"></i></a>
+                    @endif
+                    @if($footer->youtube_url)
+                        <a href="{{ $footer->youtube_url }}" target="_blank"><i class="fab fa-youtube"></i></a>
                     @endif
                 </div>
             </div>
@@ -58,17 +68,17 @@
             <!-- Contact -->
             <div class="col-lg-3 col-md-6">
                 <h5 class="footer-heading">Contact Us</h5>
-                <ul class="footer-contact">
+                <div class="footer-contact">
                     @if($footer->address)
-                        <li><i class="fas fa-map-marker-alt"></i> {{ $footer->address }}</li>
+                        <div class="contact-item"><i class="fas fa-map-marker-alt"></i> {{ $footer->address }}</div>
                     @endif
                     @if($footer->phone)
-                        <li><i class="fas fa-phone"></i> <a href="tel:{{ $footer->phone }}">{{ $footer->phone }}</a></li>
+                        <div class="contact-item"><i class="fas fa-phone"></i> <a href="tel:{{ $footer->phone }}">{{ $footer->phone }}</a></div>
                     @endif
                     @if($footer->email)
-                        <li><i class="fas fa-envelope"></i> <a href="mailto:{{ $footer->email }}">{{ $footer->email }}</a></li>
+                        <div class="contact-item"><i class="fas fa-envelope"></i> <a href="mailto:{{ $footer->email }}">{{ $footer->email }}</a></div>
                     @endif
-                </ul>
+                </div>
             </div>
         </div>
 
@@ -148,7 +158,7 @@
 }
 
 /* Contact */
-.footer-contact li {
+.contact-item {
     margin-bottom: 10px;
     color: #d0d4e4;
 }

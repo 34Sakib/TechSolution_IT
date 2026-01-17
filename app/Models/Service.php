@@ -21,6 +21,7 @@ class Service extends Model
         'description',
         'icon',
         'display_order',
+        'sort_order',
         'is_active',
         'meta_title',
         'meta_description',
@@ -35,6 +36,7 @@ class Service extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'display_order' => 'integer',
+        'sort_order' => 'integer',
     ];
 
     /**
@@ -106,6 +108,6 @@ class Service extends Model
      */
     public function scopeOrdered($query)
     {
-        return $query->orderBy('display_order')->orderBy('title');
+        return $query->orderBy('sort_order')->orderBy('display_order')->orderBy('title');
     }
 }

@@ -100,6 +100,9 @@
                             <label class="mt-3">Description *</label>
                             <textarea id="description" name="description" class="form-control" rows="4" required></textarea>
 
+                            <label class="mt-3">Sort Order</label>
+                            <input type="number" id="sort_order" name="sort_order" class="form-control" value="0" min="0">
+
                             <div class="form-check form-switch mt-3">
                                 <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
                                 <label class="form-check-label" for="is_active">Active</label>

@@ -104,6 +104,7 @@ $(document).ready(function() {
                     $('#title').val(service.title);
                     $('#description').val(service.description);
                     $('#is_active').prop('checked', service.is_active);
+                    $('#sort_order').val(service.sort_order || 0);
                     
                     // Set the icon and update preview
                     $('#icon').val(service.icon);
@@ -180,7 +181,8 @@ $(document).ready(function() {
             title: $('#title').val(),
             description: $('#description').val(),
             icon: $('#icon').val(),
-            is_active: $('#is_active').is(':checked') ? 1 : 0
+            is_active: $('#is_active').is(':checked') ? 1 : 0,
+            sort_order: $('#sort_order').val() || 0
         };
         
         // Show loading state

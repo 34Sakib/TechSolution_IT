@@ -14,11 +14,13 @@ return new class extends Migration
         Schema::create('footer_settings', function (Blueprint $table) {
             $table->id();
             $table->string('company_name')->default('TechSolutions');
+            $table->string('logo')->nullable();
             $table->text('description')->nullable();
             $table->string('facebook_url')->nullable();
             $table->string('twitter_url')->nullable();
             $table->string('linkedin_url')->nullable();
             $table->string('instagram_url')->nullable();
+            $table->string('youtube_url')->nullable();
             $table->string('address')->nullable();
             $table->string('phone')->nullable();
             $table->string('email')->nullable();

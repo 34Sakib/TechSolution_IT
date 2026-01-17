@@ -73,6 +73,12 @@
     <!-- Initialize Plugins -->
     <script>
         $(document).ready(function () {
+            // Set CSRF token for all AJAX requests
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
 
             // Select2 (Bootstrap 5)
             if ($.fn.select2) {

@@ -215,16 +215,20 @@ Route::middleware(['permission:settings_management'])->group(function () {
 
     // Service Details Management
     Route::middleware(['permission:service_management_access'])->group(function () {
-        Route::resource('service-details', ServiceDetailController::class)
-            ->except(['show'])
-            ->names('admin.service-details');
+        // Custom routes must come before resource routes to avoid conflicts
+        Route::get('service-details/available-services', [ServiceDetailController::class, 'getAvailableServices'])
+            ->name('admin.service-details.available-services');
             
-        // Additional routes for service details
         Route::get('service-details/data', [ServiceDetailController::class, 'getData'])
             ->name('admin.service-details.data');
             
         Route::post('service-details/generate-slug', [ServiceDetailController::class, 'generateSlug'])
             ->name('admin.service-details.generate-slug');
+            
+        // Resource routes
+        Route::resource('service-details', ServiceDetailController::class)
+            ->except(['show'])
+            ->names('admin.service-details');
             
         // Add show route for viewing service details
         Route::get('service-details/{service_detail}', [ServiceDetailController::class, 'show'])

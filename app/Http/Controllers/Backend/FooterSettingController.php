@@ -44,15 +44,25 @@ class FooterSettingController extends Controller
 
         $validated = $request->validate([
             'company_name' => 'required|string|max:255',
+            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'description' => 'nullable|string',
             'facebook_url' => 'nullable|string|max:255',
             'twitter_url' => 'nullable|string|max:255',
             'linkedin_url' => 'nullable|string|max:255',
             'instagram_url' => 'nullable|string|max:255',
+            'youtube_url' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
         ]);
+
+        // Handle logo upload
+        if ($request->hasFile('logo')) {
+            $logo = $request->file('logo');
+            $logoName = time() . '_' . $logo->getClientOriginalName();
+            $logo->move(public_path('images/logos'), $logoName);
+            $validated['logo'] = 'images/logos/' . $logoName;
+        }
 
         $footer = FooterSetting::create($validated);
 
@@ -91,15 +101,30 @@ class FooterSettingController extends Controller
 
         $validated = $request->validate([
             'company_name' => 'required|string|max:255',
+            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'description' => 'nullable|string',
             'facebook_url' => 'nullable|string|max:255',
             'twitter_url' => 'nullable|string|max:255',
             'linkedin_url' => 'nullable|string|max:255',
             'instagram_url' => 'nullable|string|max:255',
+            'youtube_url' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
         ]);
+
+        // Handle logo upload
+        if ($request->hasFile('logo')) {
+            // Delete old logo if exists
+            if ($footer->logo && file_exists(public_path($footer->logo))) {
+                unlink(public_path($footer->logo));
+            }
+            
+            $logo = $request->file('logo');
+            $logoName = time() . '_' . $logo->getClientOriginalName();
+            $logo->move(public_path('images/logos'), $logoName);
+            $validated['logo'] = 'images/logos/' . $logoName;
+        }
 
         $footer->update($validated);
 

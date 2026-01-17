@@ -91,38 +91,47 @@ $(function() {
         $('#id').val('');
         
         // Load available services that don't have details yet
-        $.get('/admin/services/available', function(response) {
-            if (response.status === 'success') {
-                const services = response.data;
-                const $serviceSelect = $('#service_id');
-                
-                // Update the hidden input with the first available service
-                if (services.length > 0) {
-                    $('input[name="service_id"]').val(services[0].id);
+        $.ajax({
+            url: '/admin/service-details/available-services',
+            method: 'GET',
+            success: function(response) {
+                if (response.status === 'success') {
+                    const services = response.data;
+                    const $serviceSelect = $('#service_id');
                     
-                    // Update the disabled select to show the selected service
-                    const $disabledSelect = $('select:disabled');
-                    $disabledSelect.empty().append(
-                        $('<option>', {
-                            value: services[0].id,
-                            text: services[0].title,
-                            selected: true
-                        })
-                    );
+                    // Clear existing options
+                    $serviceSelect.empty().append('<option value="">Select Service</option>');
                     
-                    // Show/hide warning message
-                    $('.alert-warning').addClass('d-none');
+                    // Add available services to the dropdown
+                    if (services.length > 0) {
+                        services.forEach(service => {
+                            $serviceSelect.append(
+                                $('<option>', {
+                                    value: service.id,
+                                    text: service.title
+                                })
+                            );
+                        });
+                        // Hide warning message
+                        $('.alert-warning').addClass('d-none');
+                    } else {
+                        // No available services
+                        $('.alert-warning').removeClass('d-none');
+                    }
                 } else {
-                    // No available services
-                    $('input[name="service_id"]').val('');
-                    $('select:disabled').empty().append(
-                        $('<option>', {
-                            value: '',
-                            text: 'No available services',
-                            selected: true
-                        })
-                    );
-                    $('.alert-warning').removeClass('d-none');
+                    toastr.error('Failed to load available services');
+                }
+            },
+            error: function(xhr) {
+                console.error('Error loading available services:', xhr.status, xhr.responseText);
+                if (xhr.status === 401) {
+                    toastr.error('Please login to access this feature');
+                } else if (xhr.status === 403) {
+                    toastr.error('You do not have permission to access this feature');
+                } else if (xhr.status === 404) {
+                    toastr.error('Service endpoint not found. Please check the route configuration.');
+                } else {
+                    toastr.error('Error loading available services: ' + (xhr.responseJSON?.message || xhr.statusText));
                 }
             }
         });
@@ -207,13 +216,17 @@ $(function() {
         console.log('Current hidden input value:', $('input[name="service_id"]').val());
         
         // Validate service_id is present and not empty
-        const serviceId = $('#service_id').val() || $('input[name="service_id"]').val();
+        const serviceId = $('#service_id').val();
         console.log('Final serviceId:', serviceId);
         
         if (!serviceId || serviceId === '') {
             toastr.error('Please select a service');
+            $('#service_id').addClass('is-invalid');
             return false;
         }
+        
+        // Remove invalid class if validation passes
+        $('#service_id').removeClass('is-invalid');
         
         // Ensure service_id is properly set
         if (serviceId) {

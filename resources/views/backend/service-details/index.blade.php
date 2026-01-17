@@ -167,16 +167,16 @@
                                     $unusedServices = $services->filter(function($service) {
                                         return !\App\Models\ServiceDetail::where('service_id', $service->id)->exists();
                                     });
-                                    $firstUnusedService = $unusedServices->first();
                                 @endphp
-                                <input type="hidden" name="service_id" value="{{ $firstUnusedService->id ?? '' }}">
-                                <select class="form-select" disabled>
+                                <select name="service_id" id="service_id" class="form-select" required>
                                     <option value="">Select Service</option>
-                                    @if($firstUnusedService)
-                                        <option value="{{ $firstUnusedService->id }}" selected>{{ $firstUnusedService->title }}</option>
+                                    @if($unusedServices->count() > 0)
+                                        @foreach($unusedServices as $service)
+                                            <option value="{{ $service->id }}">{{ $service->title }}</option>
+                                        @endforeach
                                     @endif
                                 </select>
-                                @if(!$firstUnusedService)
+                                @if($unusedServices->count() == 0)
                                     <div class="alert alert-warning mt-2">
                                         <i class="fas fa-exclamation-triangle me-2"></i>
                                         All services already have details. Please edit existing service details or add new services first.

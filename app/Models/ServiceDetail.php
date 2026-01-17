@@ -29,7 +29,8 @@ class ServiceDetail extends Model
     protected $casts = [
         'features' => 'array',
         'technologies' => 'array',
-        'is_active' => 'boolean'
+        'is_active' => 'boolean',
+        'display_order' => 'integer'
     ];
 
     /**

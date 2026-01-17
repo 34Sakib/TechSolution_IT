@@ -56,7 +56,17 @@ class ServiceDetailController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'service_id' => 'required|exists:services,id',
+            'service_id' => [
+                'required',
+                'exists:services,id',
+                function ($attribute, $value, $fail) {
+                    // Check if service already has details
+                    $existingDetail = ServiceDetail::where('service_id', $value)->first();
+                    if ($existingDetail) {
+                        $fail('The selected service already has service details. Please choose a different service or edit the existing service details.');
+                    }
+                }
+            ],
             'title' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:service_details,slug',
             'short_description' => 'nullable|string',
@@ -280,6 +290,24 @@ class ServiceDetailController extends Controller
         return response()->json([
             'status' => 'success',
             'slug' => $count ? $slug . '-' . ($count + 1) : $slug
+        ]);
+    }
+    
+    /**
+     * Get available services that don't have service details yet
+     */
+    public function getAvailableServices()
+    {
+        $usedServiceIds = ServiceDetail::pluck('service_id')->toArray();
+        $availableServices = Service::active()
+            ->whereNotIn('id', $usedServiceIds)
+            ->orderBy('display_order')
+            ->orderBy('title')
+            ->get(['id', 'title']);
+            
+        return response()->json([
+            'status' => 'success',
+            'data' => $availableServices
         ]);
     }
 }

@@ -91,6 +91,9 @@
                             <label class="form-label">Year *</label>
                             <input type="text" class="form-control" id="year" name="year" placeholder="e.g. 2025" required>
 
+                            <label class="form-label mt-3">Sort Order</label>
+                            <input type="number" class="form-control" id="sort_order" name="sort_order" value="0" min="0">
+
                             <div class="form-check form-switch mt-3">
                                 <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" checked>
                                 <label class="form-check-label" for="is_active">Active</label>
